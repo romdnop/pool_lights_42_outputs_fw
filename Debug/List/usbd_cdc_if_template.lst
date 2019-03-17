@@ -1,0 +1,274 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       21/Sep/2018  17:28:25
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\src\usbd_cdc_if_template.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\src\usbd_cdc_if_template.c
+#        -D USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0 -e --fpu=None
+#        --dlib_config "C:\Program Files (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -Ol
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\usbd_cdc_if_template.lst
+#    Object file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_cdc_if_template.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\src\usbd_cdc_if_template.c
+      1          /**
+      2            ******************************************************************************
+      3            * @file    usbd_cdc_if_template.c
+      4            * @author  MCD Application Team
+      5            * @version V1.0.1
+      6            * @date    31-January-2014
+      7            * @brief   Generic media access Layer.
+      8            ******************************************************************************
+      9            * @attention
+     10            *
+     11            * <h2><center>&copy; COPYRIGHT 2014 STMicroelectronics</center></h2>
+     12            *
+     13            * Licensed under MCD-ST Liberty SW License Agreement V2, (the "License");
+     14            * You may not use this file except in compliance with the License.
+     15            * You may obtain a copy of the License at:
+     16            *
+     17            *        http://www.st.com/software_license_agreement_liberty_v2
+     18            *
+     19            * Unless required by applicable law or agreed to in writing, software 
+     20            * distributed under the License is distributed on an "AS IS" BASIS, 
+     21            * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     22            * See the License for the specific language governing permissions and
+     23            * limitations under the License.
+     24            *
+     25            ******************************************************************************
+     26            */ 
+     27          
+     28          /* Includes ------------------------------------------------------------------*/
+     29          #include "usbd_cdc_if_template.h"
+     30          
+     31          /* Private typedef -----------------------------------------------------------*/
+     32          /* Private define ------------------------------------------------------------*/
+     33          /* Private macro -------------------------------------------------------------*/
+     34          /* Private variables ---------------------------------------------------------*/
+     35          /* These are external variables imported from CDC core to be used for IN 
+     36             transfer management. */
+     37          extern uint8_t  APP_Rx_Buffer []; /* Write CDC received data in this buffer.
+     38                                               These data will be sent over USB IN endpoint
+     39                                               in the CDC core functions. */
+     40          extern uint32_t APP_Rx_ptr_in;    /* Increment this pointer or roll it back to
+     41                                               start address when writing received data
+     42                                               in the buffer APP_Rx_Buffer. */
+     43          
+     44          /* Private function prototypes -----------------------------------------------*/
+     45          static uint16_t TEMPLATE_Init     (void);
+     46          static uint16_t TEMPLATE_DeInit   (void);
+     47          static uint16_t TEMPLATE_Ctrl     (uint32_t Cmd, uint8_t* Buf, uint32_t Len);
+     48          static uint16_t TEMPLATE_DataTx   (uint8_t* Buf, uint32_t Len);
+     49          static uint16_t TEMPLATE_DataRx (uint8_t* Buf, uint32_t Len);
+     50          
+     51          CDC_IF_Prop_TypeDef TEMPLATE_fops = 
+     52          {
+     53            TEMPLATE_Init,
+     54            TEMPLATE_DeInit,
+     55            TEMPLATE_Ctrl,
+     56            TEMPLATE_DataTx,
+     57            TEMPLATE_DataRx
+     58          };
+     59          
+     60          /* Private functions ---------------------------------------------------------*/
+     61          
+     62          /**
+     63            * @brief  TEMPLATE_Init
+     64            *         Initializes the CDC media low layer
+     65            * @param  None
+     66            * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
+     67            */
+     68          static uint16_t TEMPLATE_Init(void)
+     69          {
+     70            /*
+     71               Add your initialization code here 
+     72            */  
+     73            return USBD_OK;
+     74          }
+     75          
+     76          /**
+     77            * @brief  TEMPLATE_DeInit
+     78            *         DeInitializes the CDC media low layer
+     79            * @param  None
+     80            * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
+     81            */
+     82          static uint16_t TEMPLATE_DeInit(void)
+     83          {
+     84            /*
+     85               Add your deinitialization code here 
+     86            */  
+     87            return USBD_OK;
+     88          }
+     89          
+     90          
+     91          /**
+     92            * @brief  TEMPLATE_Ctrl
+     93            *         Manage the CDC class requests
+     94            * @param  Cmd: Command code            
+     95            * @param  Buf: Buffer containing command data (request parameters)
+     96            * @param  Len: Number of data to be sent (in bytes)
+     97            * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
+     98            */
+     99          static uint16_t TEMPLATE_Ctrl (uint32_t Cmd, uint8_t* Buf, uint32_t Len)
+    100          { 
+    101            switch (Cmd)
+    102            {
+    103            case SEND_ENCAPSULATED_COMMAND:
+    104              /* Add your code here */
+    105              break;
+    106          
+    107            case GET_ENCAPSULATED_RESPONSE:
+    108              /* Add your code here */
+    109              break;
+    110          
+    111            case SET_COMM_FEATURE:
+    112              /* Add your code here */
+    113              break;
+    114          
+    115            case GET_COMM_FEATURE:
+    116              /* Add your code here */
+    117              break;
+    118          
+    119            case CLEAR_COMM_FEATURE:
+    120              /* Add your code here */
+    121              break;
+    122          
+    123            case SET_LINE_CODING:
+    124              /* Add your code here */
+    125              break;
+    126          
+    127            case GET_LINE_CODING:
+    128              /* Add your code here */
+    129              break;
+    130          
+    131            case SET_CONTROL_LINE_STATE:
+    132              /* Add your code here */
+    133              break;
+    134          
+    135            case SEND_BREAK:
+    136               /* Add your code here */
+    137              break;    
+    138              
+    139            default:
+    140              break;
+    141            }
+    142          
+    143            return USBD_OK;
+    144          }
+    145          
+    146          /**
+    147            * @brief  TEMPLATE_DataTx
+    148            *         CDC received data to be send over USB IN endpoint are managed in 
+    149            *         this function.
+    150            * @param  Buf: Buffer of data to be sent
+    151            * @param  Len: Number of data to be sent (in bytes)
+    152            * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
+    153            */
+    154          static uint16_t TEMPLATE_DataTx (uint8_t* Buf, uint32_t Len)
+    155          {
+    156            int i;
+    157            /* Get the data to be sent */
+    158            for (i = 0; i < Len; i++)
+    159            {
+    160              /* APP_Rx_Buffer[APP_Rx_ptr_in] = XXX_ReceiveData(XXX); */
+    161            }
+    162          
+    163            /* Increment the in pointer */
+    164            APP_Rx_ptr_in++;
+    165            
+    166            /* To avoid buffer overflow */
+    167            if(APP_Rx_ptr_in == APP_RX_DATA_SIZE)
+    168            {
+    169              APP_Rx_ptr_in = 0;
+    170            }  
+    171            
+    172            return USBD_OK;
+    173          }
+    174          
+    175          /**
+    176            * @brief  TEMPLATE_DataRx
+    177            *         Data received over USB OUT endpoint are sent over CDC interface 
+    178            *         through this function.
+    179            *           
+    180            *         @note
+    181            *         This function will block any OUT packet reception on USB endpoint 
+    182            *         untill exiting this function. If you exit this function before transfer
+    183            *         is complete on CDC interface (ie. using DMA controller) it will result 
+    184            *         in receiving more data while previous ones are still not sent.
+    185            *                 
+    186            * @param  Buf: Buffer of data to be received
+    187            * @param  Len: Number of data received (in bytes)
+    188            * @retval Result of the operation: USBD_OK if all operations are OK else USBD_FAIL
+    189            */
+    190          static uint16_t TEMPLATE_DataRx (uint8_t* Buf, uint32_t Len)
+    191          {
+    192            uint32_t i;
+    193            
+    194            /* Send the received buffer */
+    195            for (i = 0; i < Len; i++)
+    196            {
+    197              /* XXXX_SendData(XXXX, *(Buf + i) ); */
+    198            } 
+    199           
+    200            return USBD_OK;
+    201          }
+    202          
+    203          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       4   TEMPLATE_Ctrl
+       4   TEMPLATE_DataRx
+       4   TEMPLATE_DataTx
+       0   TEMPLATE_DeInit
+       0   TEMPLATE_Init
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable0
+      62  TEMPLATE_Ctrl
+      16  TEMPLATE_DataRx
+      40  TEMPLATE_DataTx
+       4  TEMPLATE_DeInit
+       4  TEMPLATE_Init
+      20  TEMPLATE_fops
+
+ 
+  20 bytes in section .data
+ 130 bytes in section .text
+ 
+ 130 bytes of CODE memory
+  20 bytes of DATA memory
+
+Errors: none
+Warnings: none

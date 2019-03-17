@@ -1,0 +1,258 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       05/Jan/2019  17:15:28
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\main.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\main.c -D
+#        USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0
+#        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
+#        (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\main.lst
+#    Object file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\main.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\main.c
+      1          #include "main.h"
+      2          #include "can.h"
+      3          #include "timer.h"
+      4          #include "utils.h"
+      5          #include "queue.h"
+      6          
+      7          /* Includes ------------------------------------------------------------------*/ 
+      8          #include "usbd_cdc_core.h"
+      9          #include  "usbd_usr.h"
+     10          #include "usbd_cdc_vcp.h"
+     11          
+     12          
+     13          /* Private typedef -----------------------------------------------------------*/
+     14          /* Private define ------------------------------------------------------------*/
+     15          /* Private macro -------------------------------------------------------------*/
+     16          /* Private variables ---------------------------------------------------------*/
+     17          USB_CORE_HANDLE  USB_Device_dev;
+     18          
+     19          
+     20          uint8_t data_buf[8] = {0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88};
+     21          uint8_t i = 0;
+     22          uint8_t blinkRx = 0;
+     23          uint8_t blinkTx = 0;
+     24          
+     25          void main()
+     26          {
+     27            SystemInit();
+     28            
+     29            
+     30            
+     31            USBD_Init(&USB_Device_dev,
+     32                    &USR_desc, 
+     33                    &USBD_CDC_cb, 
+     34                   &USR_cb);
+     35          
+     36            GPIO_Setup();
+     37            CAN_DevInit();
+     38            //CAN_DevStructDeInit(&msgTx);
+     39            //CAN_DevStructInit(&msgTx,(uint8_t *)&data_buf,CAN_ID,8);
+     40            TimerInit();
+     41            TIMER_START();
+     42            while(!TimerCheckOvf());
+     43            __enable_irq();
+     44            STATUS_LED_OFF();
+     45            BROADCAST_LED_OFF();
+     46            while(1)
+     47            {
+     48              if(canStateGlobal == CAN_STATE_OPEN)
+     49              {
+     50                /* RECEIVE SECTION START */
+     51                if((CAN->RF0R & CAN_RF0R_FMP0))
+     52                {
+     53                    CAN_DevReceiveMsg(&msgRx);
+     54                    CAN_DevStructToStr(&msgRx, (uint8_t *)&can_lawicel_buff);
+     55                    USB_Send((uint8_t *)&can_lawicel_buff, (uint32_t)str_len((uint8_t *)&can_lawicel_buff));
+     56                    if(!IS_TIMER_START)
+     57                    {
+     58                      blinkRx = 1;
+     59                    }
+     60                }
+     61                /* RECEIVE SECTION END */
+     62                /* TRANSMIT SECTION START */
+     63                if(queue.msgPointer > 0)
+     64                {
+     65                  msgTx = queue_pop(&queue);
+     66                  if(canListenGlobal != CAN_LISTEN_LISTENONLY)
+     67                  {
+     68                    if(!CAN_DevTransmitMsg(&msgTx))
+     69                    {
+     70                      queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
+     71                    }
+     72                    if(!IS_TIMER_START)
+     73                    {
+     74                      blinkTx = 1;
+     75                    }
+     76                  }
+     77                  else
+     78                  {
+     79                    queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
+     80                  }
+     81                }
+     82                /* TRANSMIT SECTION END */
+     83                /* BLINK Proceed section start */
+     84                if(blinkRx || blinkTx)
+     85                {
+     86                  if(blinkRx)
+     87                  {
+     88                    blinkRx = 0;
+     89                    STATUS_LED_OFF();
+     90                  }
+     91                  if(blinkTx)
+     92                  {
+     93                    blinkTx = 0;
+     94                    BROADCAST_LED_OFF();
+     95                  }
+     96                  TIMER_RESET_OVF();
+     97                  TIMER_RELOAD();
+     98                  TIMER_START();
+     99                }
+    100                if(IS_TIMER_OVF)
+    101                {
+    102                  TIMER_STOP();
+    103                  TIMER_RESET_OVF();
+    104                  STATUS_LED_ON();
+    105                  if(canListenGlobal != CAN_LISTEN_LISTENONLY)
+    106                  {
+    107                    BROADCAST_LED_ON();
+    108                  }
+    109                }
+    110                /* BLINK Proceed section end */
+    111              }
+    112            }
+    113          }
+    114          
+    115          
+    116          void GPIO_Setup(void)
+    117          {
+    118            RCC->AHBENR |= LED_RCC;
+    119            
+    120          #ifdef USB_Z69_CASE 
+    121            LED1_PORT->MODER &= ~(GPIO_MODER_MODER6|GPIO_MODER_MODER7);
+    122            LED1_PORT->MODER |= (GPIO_MODER_MODER6_0|GPIO_MODER_MODER7_0);
+    123            LED1_PORT->ODR &= ~(LED1_PIN|LED2_PIN);
+    124          #endif
+    125            
+    126          #ifdef USB_TYPE_A 
+    127            LED1_PORT->MODER &= ~(GPIO_MODER_MODER2|GPIO_MODER_MODER3);
+    128            LED1_PORT->MODER |= (GPIO_MODER_MODER2_0|GPIO_MODER_MODER3_0);
+    129            LED1_PORT->ODR &= ~(LED1_PIN|LED2_PIN);
+    130          #endif
+    131          }
+    132          
+    133          
+    134          #ifdef USE_FULL_ASSERT
+    135          /**
+    136            * @brief  assert_failed
+    137            *         Reports the name of the source file and the source line number
+    138            *         where the assert_param error has occurred.
+    139            * @param  File: pointer to the source file name
+    140            * @param  Line: assert_param error line source number
+    141            * @retval None
+    142            */
+    143          void assert_failed(uint8_t* file, uint32_t line)
+    144          {
+    145            /* User can add his own implementation to report the file name and line number,
+    146            ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+    147            
+    148            /* Infinite loop */
+    149            while (1)
+    150            {}
+    151          }
+    152          #endif
+    153          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   GPIO_Setup
+       4   assert_failed
+      24   main
+        24   -- Indirect call
+        24   -> CAN_DevInit
+        24   -> CAN_DevReceiveMsg
+        24   -> CAN_DevStructToStr
+        24   -> CAN_DevTransmitMsg
+        24   -> GPIO_Setup
+        24   -> SystemInit
+        24   -> TimerCheckOvf
+        24   -> TimerInit
+        24   -> USBD_Init
+        24   -> __aeabi_memcpy4
+        24   -> queue_pop
+        24   -> queue_push
+        24   -> str_len
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable1
+       4  ??DataTable1_1
+       4  ??DataTable1_10
+       4  ??DataTable1_11
+       4  ??DataTable1_12
+       4  ??DataTable1_13
+       4  ??DataTable1_14
+       4  ??DataTable1_15
+       4  ??DataTable1_16
+       4  ??DataTable1_17
+       4  ??DataTable1_18
+       4  ??DataTable1_19
+       4  ??DataTable1_2
+       4  ??DataTable1_20
+       4  ??DataTable1_3
+       4  ??DataTable1_4
+       4  ??DataTable1_5
+       4  ??DataTable1_6
+       4  ??DataTable1_7
+       4  ??DataTable1_8
+       4  ??DataTable1_9
+      60  GPIO_Setup
+     360  USB_Device_dev
+       4  assert_failed
+       1  blinkRx
+       1  blinkTx
+       8  data_buf
+       1  i
+     408  main
+
+ 
+ 363 bytes in section .bss
+   8 bytes in section .data
+ 556 bytes in section .text
+ 
+ 556 bytes of CODE memory
+ 371 bytes of DATA memory
+
+Errors: none
+Warnings: none

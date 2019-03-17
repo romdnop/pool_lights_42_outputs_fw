@@ -1,0 +1,121 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       29/Sep/2018  18:27:12
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\queue.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\queue.c -D
+#        USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0
+#        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
+#        (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\queue.lst
+#    Object file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\queue.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\queue.c
+      1          #include "queue.h"
+      2          
+      3          TypeDef_CAN_Msg can_messages[QUEUE_MAX_SIZE];
+      4          QUEUE_StructTypeDef queue;
+      5          
+      6          void queue_init(QUEUE_StructTypeDef *queue, TypeDef_CAN_Msg *msg_array)
+      7          {
+      8            uint8_t i=0;
+      9            TypeDef_CAN_Msg msg;
+     10            CAN_DevStructDeInit(&msg);
+     11            queue->messagesQueue = msg_array;
+     12            for(i=0;i<QUEUE_MAX_SIZE;i++)
+     13            {
+     14              queue->messagesQueue[i] = msg;
+     15            }
+     16            queue->msgPointer = 0;
+     17          }
+     18          
+     19          
+     20          
+     21          void queue_push(QUEUE_StructTypeDef *queue, TypeDef_CAN_Msg *msg)
+     22          {
+     23            queue->messagesQueue[queue->msgPointer] = *msg;
+     24            queue->msgPointer++;
+     25            if(queue->msgPointer == QUEUE_MAX_SIZE)
+     26            {
+     27              queue->msgPointer = 0;
+     28            }
+     29          }
+     30          
+     31          
+     32          
+     33          
+     34          TypeDef_CAN_Msg queue_pop(QUEUE_StructTypeDef *queue)
+     35          {
+     36            TypeDef_CAN_Msg msg;
+     37            if(queue->msgPointer < QUEUE_MAX_SIZE)
+     38            {
+     39              msg = queue->messagesQueue[queue->msgPointer];
+     40              queue->msgPointer--;
+     41              if(queue->msgPointer > QUEUE_MAX_SIZE)
+     42              {
+     43                queue->msgPointer = (QUEUE_MAX_SIZE-1);
+     44              }
+     45              return queue->messagesQueue[queue->msgPointer];
+     46            }
+     47            queue->msgPointer = (QUEUE_MAX_SIZE-1);
+     48            return msg;
+     49          }
+     50          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+      40   queue_init
+        40   -> CAN_DevStructDeInit
+        40   -> __aeabi_memcpy4
+      32   queue_pop
+        32   -> __aeabi_memcpy4
+      16   queue_push
+        16   -> __aeabi_memcpy4
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+     160  can_messages
+       8  queue
+      58  queue_init
+      86  queue_pop
+      42  queue_push
+
+ 
+ 168 bytes in section .bss
+ 186 bytes in section .text
+ 
+ 186 bytes of CODE memory
+ 168 bytes of DATA memory
+
+Errors: none
+Warnings: none

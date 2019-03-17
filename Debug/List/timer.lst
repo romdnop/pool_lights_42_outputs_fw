@@ -1,0 +1,112 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       29/Sep/2018  18:21:22
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\timer.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\timer.c -D
+#        USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0
+#        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
+#        (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\timer.lst
+#    Object file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\timer.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\timer.c
+      1          #include "timer.h"
+      2          
+      3          
+      4          void TimerInit(void)
+      5          {
+      6            //main clock is 48MHz
+      7            RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
+      8            //timer period 1s
+      9            //prescaler 2^16
+     10            //cnt == 732
+     11            //1s - 187500 ticks
+     12            TIM2->PSC = 256;
+     13            TIM2->ARR = 18750; //50ms
+     14            TIM2->CR1 = TIM_CR1_ARPE;
+     15            TIMER_RESET_OVF();
+     16            
+     17            //set timer irq
+     18            //TIM2->DIER |= TIM_DIER_UIE;
+     19            //NVIC_EnableIRQ(TIM2_IRQn);
+     20            //NVIC_SetPriority(TIM2_IRQn, 2);
+     21          }
+     22          
+     23          
+     24          void TimerReload(void)
+     25          {
+     26            TIM2->CNT=0;
+     27            TIMER_RESET_OVF();
+     28          }
+     29          
+     30          
+     31          uint8_t TimerCheckOvf(void)
+     32          {
+     33            if(IS_TIMER_OVF)
+     34            {
+     35              TIMER_RESET_OVF();
+     36              return 1;
+     37            }
+     38            return 0;
+     39          }
+     40          
+     41          
+     42          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       4   TimerCheckOvf
+       0   TimerInit
+       0   TimerReload
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable2
+       4  ??DataTable2_1
+       4  ??DataTable2_2
+       4  ??DataTable2_3
+       4  ??DataTable2_4
+       4  ??DataTable2_5
+       4  ??DataTable2_6
+      30  TimerCheckOvf
+      48  TimerInit
+      20  TimerReload
+
+ 
+ 126 bytes in section .text
+ 
+ 126 bytes of CODE memory
+
+Errors: none
+Warnings: none

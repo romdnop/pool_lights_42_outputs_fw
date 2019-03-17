@@ -1,0 +1,478 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       29/Sep/2018  18:21:23
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\src\usbd_core.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\src\usbd_core.c
+#        -D USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0
+#        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
+#        (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\usbd_core.lst
+#    Object file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_core.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\src\usbd_core.c
+      1          /**
+      2            ******************************************************************************
+      3            * @file    usbd_core.c
+      4            * @author  MCD Application Team
+      5            * @version V1.0.1
+      6            * @date    31-January-2014
+      7            * @brief   This file provides all the USBD core functions.
+      8            ******************************************************************************
+      9            * @attention
+     10            *
+     11            * <h2><center>&copy; COPYRIGHT 2014 STMicroelectronics</center></h2>
+     12            *
+     13            * Licensed under MCD-ST Liberty SW License Agreement V2, (the "License");
+     14            * You may not use this file except in compliance with the License.
+     15            * You may obtain a copy of the License at:
+     16            *
+     17            *        http://www.st.com/software_license_agreement_liberty_v2
+     18            *
+     19            * Unless required by applicable law or agreed to in writing, software 
+     20            * distributed under the License is distributed on an "AS IS" BASIS, 
+     21            * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     22            * See the License for the specific language governing permissions and
+     23            * limitations under the License.
+     24            *
+     25            ******************************************************************************
+     26            */ 
+     27          
+     28          /* Includes ------------------------------------------------------------------*/
+     29          #include "usbd_core.h"
+     30          #include "usbd_req.h"
+     31          #include "usbd_ioreq.h"
+     32          
+     33          /* Private typedef -----------------------------------------------------------*/
+     34          /* Private define ------------------------------------------------------------*/
+     35          /* Private macro -------------------------------------------------------------*/
+     36          /* Private variables ---------------------------------------------------------*/
+     37          extern uint32_t ADDRESS;
+     38          
+     39          /* Private function prototypes -----------------------------------------------*/
+     40          static uint8_t USBD_SetupStage(USB_CORE_HANDLE *pdev);
+     41          static uint8_t USBD_DataOutStage(USB_CORE_HANDLE *pdev , uint8_t epnum);
+     42          static uint8_t USBD_DataInStage(USB_CORE_HANDLE *pdev , uint8_t epnum);
+     43          static uint8_t USBD_SOF(USB_CORE_HANDLE  *pdev);
+     44          static uint8_t USBD_Reset(USB_CORE_HANDLE  *pdev);
+     45          static uint8_t USBD_Suspend(USB_CORE_HANDLE  *pdev);
+     46          static uint8_t USBD_Resume(USB_CORE_HANDLE  *pdev);
+     47          
+     48          USBD_DCD_INT_cb_TypeDef USBD_DCD_INT_cb = 
+     49          {
+     50            USBD_DataOutStage,
+     51            USBD_DataInStage,
+     52            USBD_SetupStage,
+     53            USBD_SOF,
+     54            USBD_Reset,
+     55            USBD_Suspend,
+     56            USBD_Resume,   
+     57            
+     58          };
+     59          
+     60          USBD_DCD_INT_cb_TypeDef  *USBD_DCD_INT_fops = &USBD_DCD_INT_cb;
+     61          
+     62          /* Private functions ---------------------------------------------------------*/
+     63          /**
+     64            * @brief  USBD_Init
+     65            *         Initializes the device stack and load the class driver
+     66            * @param  pdev: device instance
+     67            * @param  class_cb: Class callback structure address
+     68            * @param  usr_cb: User callback structure address
+     69            * @retval None
+     70            */
+     71          void USBD_Init(USB_CORE_HANDLE *pdev,
+     72                         USBD_DEVICE *pDevice,                  
+     73                         USBD_Class_cb_TypeDef *class_cb, 
+     74                         USBD_Usr_cb_TypeDef *usr_cb)
+     75          {
+     76            /* Hardware Init */
+     77            USB_BSP_Init(pdev);  
+     78            
+     79            USBD_DeInit(pdev);
+     80            
+     81            /*Register class and user callbacks */
+     82            pdev->dev.class_cb = class_cb;
+     83            pdev->dev.usr_cb = usr_cb;  
+     84            pdev->dev.usr_device = pDevice;    
+     85            
+     86            /* Update the serial number string descriptor with the data from the unique ID*/
+     87            Get_SerialNum();
+     88            
+     89            /* set USB DEVICE core params */
+     90            DCD_Init(pdev);
+     91            
+     92            /* Upon Init call usr callback */
+     93            pdev->dev.usr_cb->Init();
+     94            
+     95            /* Enable Interrupts */
+     96            USB_BSP_EnableInterrupt(pdev);
+     97            
+     98            #ifdef INTERNAL_PULLUP
+     99              DCD_DevConnect(pdev);
+    100            #else
+    101             //USB_BSP_DevConnect(pdev);
+    102            #endif
+    103          }
+    104          
+    105          /**
+    106            * @brief  USBD_DeInit 
+    107            *         Re-Initialize th device library
+    108            * @param  pdev: device instance
+    109            * @retval status: status
+    110            */
+    111          USBD_Status USBD_DeInit(USB_CORE_HANDLE *pdev)
+    112          {
+    113            /* Software Init */
+    114            
+    115            return USBD_OK;
+    116          }
+    117          
+    118          /**
+    119            * @brief  USBD_SetupStage 
+    120            *         Handle the setup stage
+    121            * @param  pdev: device instance
+    122            * @retval status
+    123            */
+    124          static uint8_t USBD_SetupStage(USB_CORE_HANDLE *pdev)
+    125          {
+    126            USB_SETUP_REQ req;
+    127            
+    128            USBD_ParseSetupRequest(pdev , &req);
+    129            
+    130            switch (req.bmRequest & 0x1F) 
+    131            {
+    132            case USB_REQ_RECIPIENT_DEVICE:   
+    133              USBD_StdDevReq (pdev, &req);
+    134              break;
+    135              
+    136            case USB_REQ_RECIPIENT_INTERFACE:     
+    137              USBD_StdItfReq(pdev, &req);
+    138              break;
+    139              
+    140            case USB_REQ_RECIPIENT_ENDPOINT:        
+    141              USBD_StdEPReq(pdev, &req);   
+    142              break;
+    143              
+    144            default:           
+    145              DCD_EP_Stall(pdev , req.bmRequest & 0x80);
+    146              break;
+    147            }  
+    148            return USBD_OK;
+    149          }
+    150          
+    151          /**
+    152            * @brief  USBD_DataOutStage 
+    153            *         Handle data out stage
+    154            * @param  pdev: device instance
+    155            * @param  epnum: endpoint index
+    156            * @retval status
+    157            */
+    158          static uint8_t USBD_DataOutStage(USB_CORE_HANDLE *pdev , uint8_t epnum)
+    159          {
+    160            USB_EP *ep;
+    161            
+    162            if(epnum == 0) 
+    163            {
+    164              ep = &pdev->dev.out_ep[0];
+    165              if ( pdev->dev.device_state == USB_EP0_DATA_OUT)
+    166              {
+    167                if(ep->rem_data_len > ep->maxpacket)
+    168                {
+    169                  ep->rem_data_len -=  ep->maxpacket;
+    170                          
+    171                  USBD_CtlContinueRx (pdev, 
+    172                                      ep->xfer_buff,
+    173                                      MIN(ep->rem_data_len ,ep->maxpacket));
+    174                }
+    175                else
+    176                {
+    177                  if((pdev->dev.class_cb->EP0_RxReady != NULL)&&
+    178                     (pdev->dev.device_status == USB_CONFIGURED))
+    179                  {
+    180                    pdev->dev.class_cb->EP0_RxReady(pdev); 
+    181                  }
+    182                  USBD_CtlSendStatus(pdev);
+    183                }
+    184              }
+    185            }
+    186            else if((pdev->dev.class_cb->DataOut != NULL)&&
+    187                    (pdev->dev.device_status == USB_CONFIGURED))
+    188            {
+    189              pdev->dev.class_cb->DataOut(pdev, epnum); 
+    190            }  
+    191            return USBD_OK;
+    192          }
+    193          
+    194          /**
+    195            * @brief  USBD_DataInStage 
+    196            *         Handle data in stage
+    197            * @param  pdev: device instance
+    198            * @param  epnum: endpoint index
+    199            * @retval status
+    200            */
+    201          static uint8_t USBD_DataInStage(USB_CORE_HANDLE *pdev , uint8_t epnum)
+    202          {
+    203            USB_EP *ep;
+    204            
+    205            if(epnum == 0) 
+    206            {
+    207              ep = &pdev->dev.in_ep[0];
+    208              if ( pdev->dev.device_state == USB_EP0_DATA_IN)
+    209              {
+    210                if(ep->rem_data_len > ep->maxpacket)
+    211                {
+    212                  ep->rem_data_len -=  ep->maxpacket;
+    213                  USBD_CtlContinueSendData (pdev, 
+    214                                            ep->xfer_buff, 
+    215                                            ep->rem_data_len);
+    216                }
+    217                else
+    218                { /* last packet is MPS multiple, so send ZLP packet */
+    219                  if((ep->total_data_len % ep->maxpacket == 0) &&
+    220                     (ep->total_data_len >= ep->maxpacket) &&
+    221                       (ep->total_data_len < ep->ctl_data_len ))
+    222                  {
+    223                    
+    224                    USBD_CtlContinueSendData(pdev , NULL, 0);
+    225                    ep->ctl_data_len = 0;
+    226                  }
+    227                  else
+    228                  {
+    229                    if((pdev->dev.class_cb->EP0_TxSent != NULL)&&
+    230                       (pdev->dev.device_status == USB_CONFIGURED))
+    231                    {
+    232                      pdev->dev.class_cb->EP0_TxSent(pdev); 
+    233                    }          
+    234                    USBD_CtlReceiveStatus(pdev);
+    235                  }
+    236                }
+    237              }
+    238              else  if ((pdev->dev.device_state == USB_EP0_STATUS_IN)&& (ADDRESS!=0))
+    239              {
+    240                
+    241                DCD_EP_SetAddress(pdev, ADDRESS); 
+    242                ADDRESS = 0;
+    243              }
+    244            }
+    245            else if((pdev->dev.class_cb->DataIn != NULL)&& 
+    246                    (pdev->dev.device_status == USB_CONFIGURED))
+    247            {
+    248              pdev->dev.class_cb->DataIn(pdev, epnum); 
+    249            }  
+    250            return USBD_OK;
+    251          }
+    252          
+    253          /**
+    254            * @brief  USBD_Reset 
+    255            *         Handle Reset event
+    256            * @param  pdev: device instance
+    257            * @retval status
+    258            */
+    259          
+    260          static uint8_t USBD_Reset(USB_CORE_HANDLE  *pdev)
+    261          {
+    262          
+    263            DCD_PMA_Config(pdev , 0x00 ,USB_SNG_BUF, ENDP0_RX_ADDRESS);
+    264            DCD_PMA_Config(pdev , 0x80 ,USB_SNG_BUF, ENDP0_TX_ADDRESS);
+    265          
+    266            /* Open EP0 OUT */
+    267            DCD_EP_Open(pdev,
+    268                        0x00,
+    269                        USB_MAX_EP0_SIZE,
+    270                        EP_TYPE_CTRL);
+    271            
+    272            /* Open EP0 IN */
+    273            DCD_EP_Open(pdev,
+    274                        0x80,
+    275                        USB_MAX_EP0_SIZE,
+    276                        EP_TYPE_CTRL);
+    277            
+    278            /* Upon Reset call user call back */
+    279            pdev->dev.device_status = USB_DEFAULT;
+    280            pdev->dev.usr_cb->DeviceReset(pdev->dev.speed);
+    281            
+    282            return USBD_OK;
+    283          }
+    284          
+    285          /**
+    286            * @brief  USBD_Resume 
+    287            *         Handle Resume event
+    288            * @param  pdev: device instance
+    289            * @retval status
+    290            */
+    291          
+    292          static uint8_t USBD_Resume(USB_CORE_HANDLE  *pdev)
+    293          {
+    294            /* Upon Resume call user call back */
+    295            pdev->dev.usr_cb->DeviceResumed(); 
+    296            pdev->dev.device_status = pdev->dev.device_old_status;   
+    297            return USBD_OK;
+    298          }
+    299          
+    300          
+    301          /**
+    302            * @brief  USBD_Suspend 
+    303            *         Handle Suspend event
+    304            * @param  pdev: device instance
+    305            * @retval status
+    306            */
+    307          
+    308          static uint8_t USBD_Suspend(USB_CORE_HANDLE  *pdev)
+    309          {
+    310            pdev->dev.device_old_status = pdev->dev.device_status;
+    311            /*Device is in Suspended State*/
+    312            pdev->dev.device_status  = USB_SUSPENDED;
+    313            /* Upon Resume call user call back */
+    314            pdev->dev.usr_cb->DeviceSuspended(); 
+    315            return USBD_OK;
+    316          }
+    317          
+    318          
+    319          /**
+    320            * @brief  USBD_SOF 
+    321            *         Handle SOF event
+    322            * @param  pdev: device instance
+    323            * @retval status
+    324            */
+    325          
+    326          static uint8_t USBD_SOF(USB_CORE_HANDLE  *pdev)
+    327          {
+    328            if(pdev->dev.class_cb->SOF)
+    329            {
+    330              pdev->dev.class_cb->SOF(pdev); 
+    331            }
+    332            return USBD_OK;
+    333          }
+    334          /**
+    335            * @brief  USBD_SetCfg 
+    336            *        Configure device and start the interface
+    337            * @param  pdev: device instance
+    338            * @param  cfgidx: configuration index
+    339            * @retval status
+    340            */
+    341          
+    342          USBD_Status USBD_SetCfg(USB_CORE_HANDLE  *pdev, uint8_t cfgidx)
+    343          {
+    344            pdev->dev.class_cb->Init(pdev, cfgidx); 
+    345            
+    346            /* Upon set config call user call back */
+    347            pdev->dev.usr_cb->DeviceConfigured();
+    348            return USBD_OK; 
+    349          }
+    350          
+    351          /**
+    352            * @brief  USBD_ClrCfg 
+    353            *         Clear current configuration
+    354            * @param  pdev: device instance
+    355            * @param  cfgidx: configuration index
+    356            * @retval status: USBD_Status
+    357            */
+    358          USBD_Status USBD_ClrCfg(USB_CORE_HANDLE  *pdev, uint8_t cfgidx)
+    359          {
+    360            pdev->dev.class_cb->DeInit(pdev, cfgidx);   
+    361            return USBD_OK;
+    362          }
+    363          
+    364          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+    365          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+      16   USBD_ClrCfg
+        16   -- Indirect call
+      16   USBD_DataInStage
+        16   -- Indirect call
+        16   -> DCD_EP_SetAddress
+        16   -> USBD_CtlContinueSendData
+        16   -> USBD_CtlReceiveStatus
+        16 __aeabi_uidivmod
+      16   USBD_DataOutStage
+        16   -- Indirect call
+        16   -> USBD_CtlContinueRx
+        16   -> USBD_CtlSendStatus
+       0   USBD_DeInit
+      24   USBD_Init
+        24   -- Indirect call
+        24   -> DCD_DevConnect
+        24   -> DCD_Init
+        24   -> Get_SerialNum
+        24   -> USBD_DeInit
+        24   -> USB_BSP_EnableInterrupt
+        24   -> USB_BSP_Init
+       8   USBD_Reset
+         8   -- Indirect call
+         8   -> DCD_EP_Open
+         8   -> DCD_PMA_Config
+       8   USBD_Resume
+         8   -- Indirect call
+       8   USBD_SOF
+         8   -- Indirect call
+      16   USBD_SetCfg
+        16   -- Indirect call
+      16   USBD_SetupStage
+        16   -> DCD_EP_Stall
+        16   -> USBD_ParseSetupRequest
+        16   -> USBD_StdDevReq
+        16   -> USBD_StdEPReq
+        16   -> USBD_StdItfReq
+       8   USBD_Suspend
+         8   -- Indirect call
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable0
+      26  USBD_ClrCfg
+      28  USBD_DCD_INT_cb
+       4  USBD_DCD_INT_fops
+     208  USBD_DataInStage
+     142  USBD_DataOutStage
+       6  USBD_DeInit
+      74  USBD_Init
+      74  USBD_Reset
+      22  USBD_Resume
+      32  USBD_SOF
+      36  USBD_SetCfg
+      82  USBD_SetupStage
+      26  USBD_Suspend
+
+ 
+  32 bytes in section .data
+ 732 bytes in section .text
+ 
+ 732 bytes of CODE memory
+  32 bytes of DATA memory
+
+Errors: none
+Warnings: none

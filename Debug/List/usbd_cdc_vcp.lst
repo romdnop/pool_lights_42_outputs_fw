@@ -1,0 +1,419 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       05/Jan/2019  18:15:29
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c -D
+#        USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0
+#        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
+#        (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\usbd_cdc_vcp.lst
+#    Object file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_cdc_vcp.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
+      1          /**
+      2            ******************************************************************************
+      3            * @file    usbd_cdc_vcp.c
+      4            * @author  MCD Application Team
+      5            * @version V1.0.0
+      6            * @date    31-January-2014
+      7            * @brief   Generic media access Layer.
+      8            ******************************************************************************
+      9            * @attention
+     10            *
+     11            * <h2><center>&copy; COPYRIGHT 2014 STMicroelectronics</center></h2>
+     12            *
+     13            * Licensed under MCD-ST Liberty SW License Agreement V2, (the "License");
+     14            * You may not use this file except in compliance with the License.
+     15            * You may obtain a copy of the License at:
+     16            *
+     17            *        http://www.st.com/software_license_agreement_liberty_v2
+     18            *
+     19            * Unless required by applicable law or agreed to in writing, software 
+     20            * distributed under the License is distributed on an "AS IS" BASIS, 
+     21            * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     22            * See the License for the specific language governing permissions and
+     23            * limitations under the License.
+     24            *
+     25            ******************************************************************************
+     26            */ 
+     27          
+     28          /* Includes ------------------------------------------------------------------*/
+     29          #include "usbd_cdc_vcp.h"
+     30          #include "main.h"
+     31          #include "can.h"
+     32          #include "queue.h"
+     33          
+     34          /* Private typedef -----------------------------------------------------------*/
+     35          /* Private define ------------------------------------------------------------*/
+     36          /* Private macro -------------------------------------------------------------*/
+     37          /* Private variables ---------------------------------------------------------*/
+     38          LINE_CODING linecoding =
+     39            {
+     40              115200, /* baud rate*/
+     41              0x00,   /* stop bits-1*/
+     42              0x00,   /* parity - none*/
+     43              0x08    /* nb. of bits 8*/
+     44            };
+     45          
+     46          
+     47          /* These are external variables imported from CDC core to be used for IN 
+     48             transfer management. */
+     49          extern uint8_t  APP_Rx_Buffer []; /* Write CDC received data in this buffer.
+     50                                               These data will be sent over USB IN endpoint
+     51                                               in the CDC core functions. */
+     52          extern uint32_t APP_Rx_ptr_in;    /* Increment this pointer or roll it back to
+     53                                               start address when writing received data
+     54                                               in the buffer APP_Rx_Buffer. */
+     55          
+     56          /* Private function prototypes -----------------------------------------------*/
+     57          static uint16_t VCP_Init     (void);
+     58          static uint16_t VCP_DeInit   (void);
+     59          static uint16_t VCP_Ctrl     (uint32_t Cmd, uint8_t* Buf, uint32_t Len);
+     60          static uint16_t VCP_DataTx   (uint8_t* Buf, uint32_t Len);
+     61          static uint16_t VCP_DataRx   (uint8_t* Buf, uint32_t Len);
+     62          
+     63          static uint16_t VCP_COMConfig(uint8_t Conf);
+     64          
+     65          
+     66          uint16_t (*USB_Send)(uint8_t *, uint32_t) = &VCP_DataTx;
+     67          
+     68          
+     69          CDC_IF_Prop_TypeDef VCP_fops = 
+     70          {
+     71            VCP_Init,
+     72            VCP_DeInit,
+     73            VCP_Ctrl,
+     74            VCP_DataTx,
+     75            VCP_DataRx
+     76          };
+     77          
+     78          /* Private functions ---------------------------------------------------------*/
+     79          /**
+     80            * @brief  VCP_Init
+     81            *         Initializes the Media on the STM32
+     82            * @param  None
+     83            * @retval Result of the operation (USBD_OK in all cases)
+     84            */
+     85          static uint16_t VCP_Init(void)
+     86          {
+     87            
+     88            
+     89            return USBD_OK;
+     90          }
+     91          
+     92          /**
+     93            * @brief  VCP_DeInit
+     94            *         DeInitializes the Media on the STM32
+     95            * @param  None
+     96            * @retval Result of the opeartion (USBD_OK in all cases)
+     97            */
+     98          static uint16_t VCP_DeInit(void)
+     99          {
+    100          
+    101            return USBD_OK;
+    102          }
+    103          
+    104          
+    105          /**
+    106            * @brief  VCP_Ctrl
+    107            *         Manage the CDC class requests
+    108            * @param  Cmd: Command code            
+    109            * @param  Buf: Buffer containing command data (request parameters)
+    110            * @param  Len: Number of data to be sent (in bytes)
+    111            * @retval Result of the operation (USBD_OK in all cases)
+    112            */
+    113          static uint16_t VCP_Ctrl (uint32_t Cmd, uint8_t* Buf, uint32_t Len)
+    114          { 
+    115            switch (Cmd)
+    116            {
+    117            case SEND_ENCAPSULATED_COMMAND:
+    118              /* Not  needed for this driver */
+    119              break;
+    120          
+    121            case GET_ENCAPSULATED_RESPONSE:
+    122              /* Not  needed for this driver */
+    123              break;
+    124          
+    125            case SET_COMM_FEATURE:
+    126              /* Not  needed for this driver */
+    127              break;
+    128          
+    129            case GET_COMM_FEATURE:
+    130              /* Not  needed for this driver */
+    131              break;
+    132          
+    133            case CLEAR_COMM_FEATURE:
+    134              /* Not  needed for this driver */
+    135              break;
+    136          
+    137            case SET_LINE_CODING:
+    138              linecoding.bitrate = (uint32_t)(Buf[0] | (Buf[1] << 8) | (Buf[2] << 16) | (Buf[3] << 24));
+    139              linecoding.format = Buf[4];
+    140              linecoding.paritytype = Buf[5];
+    141              linecoding.datatype = Buf[6];
+    142              /* Set the new configuration */
+    143              VCP_COMConfig(OTHER_CONFIG);
+    144              break;
+    145          
+    146            case GET_LINE_CODING:
+    147              Buf[0] = (uint8_t)(linecoding.bitrate);
+    148              Buf[1] = (uint8_t)(linecoding.bitrate >> 8);
+    149              Buf[2] = (uint8_t)(linecoding.bitrate >> 16);
+    150              Buf[3] = (uint8_t)(linecoding.bitrate >> 24);
+    151              Buf[4] = linecoding.format;
+    152              Buf[5] = linecoding.paritytype;
+    153              Buf[6] = linecoding.datatype; 
+    154              break;
+    155          
+    156            case SET_CONTROL_LINE_STATE:
+    157              /* Not  needed for this driver */
+    158              break;
+    159          
+    160            case SEND_BREAK:
+    161              /* Not  needed for this driver */
+    162              break;    
+    163              
+    164            default:
+    165              break;
+    166            }
+    167          
+    168            return USBD_OK;
+    169          }
+    170          
+    171          /**
+    172            * @brief  VCP_DataTx
+    173            *         CDC received data to be send over USB IN endpoint are managed in 
+    174            *         this function.
+    175            * @param  Buf: Buffer of data to be sent
+    176            * @param  Len: Number of data to be sent (in bytes)
+    177            * @retval Result of the operation: USBD_OK if all operations are OK else VCP_FAIL
+    178            */
+    179          static uint16_t VCP_DataTx (uint8_t* Buf, uint32_t Len)
+    180          {
+    181            int i;
+    182            for(i=0;i<Len;i++)
+    183            {
+    184              APP_Rx_Buffer[APP_Rx_ptr_in] = Buf[i];
+    185              APP_Rx_ptr_in++;
+    186              /* To avoid buffer overflow */
+    187              if(APP_Rx_ptr_in == APP_RX_DATA_SIZE)
+    188              {
+    189                APP_Rx_ptr_in = 0;
+    190              }  
+    191            }
+    192          
+    193            
+    194            return USBD_OK;
+    195          }
+    196          
+    197          
+    198          
+    199          /**
+    200            * @brief  VCP_DataRx
+    201            *         Data received over USB OUT endpoint are sent over CDC interface 
+    202            *         through this function.
+    203            * @note   This function will block any OUT packet reception on USB endpoint 
+    204            *         untill exiting this function. If you exit this function before transfer
+    205            *         is complete on CDC interface (ie. using DMA controller) it will result 
+    206            *         in receiving more data while previous ones are still not sent.
+    207            *                 
+    208            * @param  Buf: Buffer of data to be received
+    209            * @param  Len: Number of data received (in bytes)
+    210            * @retval Result of the operation: USBD_OK if all operations are OK else VCP_FAIL
+    211            */
+    212          static uint16_t VCP_DataRx (uint8_t* Buf, uint32_t Len)
+    213          {
+    214            
+    215            switch(*Buf)
+    216            {
+    217              case 'V':
+    218                VCP_DataTx((uint8_t *)"V1220\r",6);
+    219                break;
+    220              case 'v':
+    221                VCP_DataTx((uint8_t *)"v1220\r",6);
+    222                break ;
+    223              case 'O':   //interface open state
+    224                queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
+    225                canStateGlobal = CAN_STATE_OPEN;
+    226                STATUS_LED_ON();
+    227                BROADCAST_LED_ON();
+    228                VCP_DataTx((uint8_t *)"O\r",2);
+    229                break ;
+    230              case 'C':   //interface close state
+    231                //queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
+    232                canStateGlobal = CAN_STATE_CLOSE;
+    233                STATUS_LED_OFF();
+    234                BROADCAST_LED_OFF();
+    235                VCP_DataTx((uint8_t *)"C\r",2);
+    236                break ;
+    237              case 'N':		//серийный номер, добавим что нибуть свое , заполняя буфер и указывая количество данных
+    238                VCP_DataTx((uint8_t *)"N0001\r",6);
+    239                //num_bytes = sprintf((char*)UserTxBufferFS,"ast!\r");
+    240                break ;
+    241              /* Setting CAN baudrate section start */
+    242              case 'S':
+    243                CAN_DevSetBaud(Buf[1]);
+    244                VCP_DataTx((uint8_t *)"S\r",2);
+    245                break;
+    246              /* Setting CAN baudrate section end */
+    247              /* Setting user-defined bitrate section start */
+    248              case 's':
+    249                CAN_DevSetCustomBaud(Buf);
+    250                VCP_DataTx((uint8_t *)"s\r",2);
+    251                break;
+    252              /* Setting user-defined bitrate section end */
+    253              case 'T': //transmit extId messages
+    254                CAN_DevStrToStruct(&msgTx, Buf);
+    255                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
+    256                VCP_DataTx((uint8_t *)"\r",1);
+    257                break;
+    258              case 't':   //transmit stdId messages
+    259                CAN_DevStrToStruct(&msgTx, Buf);
+    260                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
+    261                VCP_DataTx((uint8_t *)"\r",1);
+    262                break;
+    263              case 'L':
+    264                queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
+    265                canStateGlobal = CAN_STATE_OPEN;
+    266                canListenGlobal = CAN_LISTEN_LISTENONLY;
+    267                STATUS_LED_ON();
+    268                BROADCAST_LED_OFF();
+    269                VCP_DataTx((uint8_t *)"L\r",2);
+    270                break;
+    271              /* FOR OLD VERSION OF LAWICEL */
+    272              case 'R':
+    273                CAN_DevStrToStruct(&msgTx, Buf);
+    274                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
+    275                VCP_DataTx((uint8_t *)"R\r",2);
+    276                break;
+    277              case 'r':
+    278                CAN_DevStrToStruct(&msgTx, Buf);
+    279                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
+    280                VCP_DataTx((uint8_t *)"r\r",2);
+    281                break;
+    282              default:
+    283                VCP_DataTx((uint8_t *)"\r",1);
+    284                break;
+    285            }
+    286           
+    287            return USBD_OK;
+    288          }
+    289          
+    290          /**
+    291            * @brief  VCP_COMConfig
+    292            *         Configure the COM Port with default values or values received from host.
+    293            * @param  Conf: can be DEFAULT_CONFIG to set the default configuration or OTHER_CONFIG
+    294            *         to set a configuration received from the host.
+    295            * @retval None.
+    296            */
+    297          static uint16_t VCP_COMConfig(uint8_t Conf)
+    298          {
+    299          
+    300            return USBD_OK;
+    301          }
+    302          
+    303          
+    304          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   VCP_COMConfig
+      16   VCP_Ctrl
+        16   -> VCP_COMConfig
+      16   VCP_DataRx
+        16   -> CAN_DevSetBaud
+        16   -> CAN_DevSetCustomBaud
+        16   -> CAN_DevStrToStruct
+        16   -> VCP_DataTx
+        16   -> queue_init
+        16   -> queue_push
+      12   VCP_DataTx
+       0   VCP_DeInit
+       0   VCP_Init
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable2
+       4  ??DataTable2_1
+       4  ??DataTable2_10
+       4  ??DataTable2_11
+       4  ??DataTable2_12
+       4  ??DataTable2_13
+       4  ??DataTable2_14
+       4  ??DataTable2_15
+       4  ??DataTable2_16
+       4  ??DataTable2_17
+       4  ??DataTable2_18
+       4  ??DataTable2_19
+       4  ??DataTable2_2
+       4  ??DataTable2_3
+       4  ??DataTable2_4
+       4  ??DataTable2_5
+       4  ??DataTable2_6
+       4  ??DataTable2_7
+       4  ??DataTable2_8
+       4  ??DataTable2_9
+       8  ?_0
+       8  ?_1
+       4  ?_10
+       4  ?_2
+       4  ?_3
+       8  ?_4
+       4  ?_5
+       4  ?_6
+       2  ?_7
+       4  ?_8
+       4  ?_9
+       4  USB_Send
+       6  VCP_COMConfig
+     166  VCP_Ctrl
+     388  VCP_DataRx
+      54  VCP_DataTx
+       4  VCP_DeInit
+       4  VCP_Init
+      20  VCP_fops
+       8  linecoding
+
+ 
+  32 bytes in section .data
+  54 bytes in section .rodata
+ 702 bytes in section .text
+ 
+ 702 bytes of CODE  memory
+  54 bytes of CONST memory
+  32 bytes of DATA  memory
+
+Errors: none
+Warnings: none

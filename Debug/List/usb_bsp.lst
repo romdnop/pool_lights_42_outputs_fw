@@ -1,0 +1,263 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       29/Sep/2018  18:28:00
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usb_bsp.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usb_bsp.c -D
+#        USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0
+#        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
+#        (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\usb_bsp.lst
+#    Object file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usb_bsp.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usb_bsp.c
+      1          /**
+      2            ******************************************************************************
+      3            * @file    usb_bsp.c
+      4            * @author  MCD Application Team
+      5            * @version V1.0.0
+      6            * @date    31-January-2014
+      7            * @brief   This file Provides Device Core configuration Functions
+      8            ******************************************************************************
+      9            * @attention
+     10            *
+     11            * <h2><center>&copy; COPYRIGHT 2014 STMicroelectronics</center></h2>
+     12            *
+     13            * Licensed under MCD-ST Liberty SW License Agreement V2, (the "License");
+     14            * You may not use this file except in compliance with the License.
+     15            * You may obtain a copy of the License at:
+     16            *
+     17            *        http://www.st.com/software_license_agreement_liberty_v2
+     18            *
+     19            * Unless required by applicable law or agreed to in writing, software 
+     20            * distributed under the License is distributed on an "AS IS" BASIS, 
+     21            * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     22            * See the License for the specific language governing permissions and
+     23            * limitations under the License.
+     24            *
+     25            ******************************************************************************
+     26            */ 
+     27          
+     28          /* Includes ------------------------------------------------------------------*/
+     29          #include "usb_bsp.h"
+     30          #include "usbd_cdc_vcp.h"
+     31          
+     32          
+     33          /* Private typedef -----------------------------------------------------------*/
+     34          /* Private define ------------------------------------------------------------*/
+     35          /* Private macro -------------------------------------------------------------*/
+     36          /* Private variables ---------------------------------------------------------*/
+     37          /* Private function prototypes -----------------------------------------------*/
+     38          #if defined USB_CLOCK_SOURCE_CRS
+     39           static void CRS_Config(void);
+     40          #endif /* USB_CLOCK_SOURCE_CRS */
+     41          
+     42          /* Private functions ---------------------------------------------------------*/
+     43          
+     44          /**
+     45            * @brief  Initialize BSP configurations
+     46            * @param  None
+     47            * @retval None
+     48            */
+     49          
+     50          void USB_BSP_Init(USB_CORE_HANDLE *pdev)
+     51          {
+     52          #ifdef USB_DEVICE_LOW_PWR_MGMT_SUPPORT 
+     53            EXTI_InitTypeDef EXTI_InitStructure;
+     54          #endif /*USB_DEVICE_LOW_PWR_MGMT_SUPPORT */  
+     55          
+     56            /* Enable USB clock */
+     57            //RCC_APB1PeriphClockCmd(RCC_APB1Periph_USB, ENABLE);
+     58            RCC->APB1ENR |= RCC_APB1ENR_USBEN;
+     59            
+     60          #if defined USB_CLOCK_SOURCE_CRS
+     61            
+     62            /*For using CRS, you need to do the following:
+     63            - Enable HSI48 (managed by the SystemInit() function at the application startup)
+     64            - Select HSI48 as USB clock
+     65            - Enable CRS clock
+     66            - Set AUTOTRIMEN
+     67            - Set CEN
+     68            */
+     69            
+     70            /* Select HSI48 as USB clock */
+     71            //RCC_USBCLKConfig(RCC_USBCLK_HSI48);
+     72            /* Clear USBSW bit */
+     73            RCC->CFGR3 &= ~RCC_CFGR3_USBSW;
+     74            /* Set USBSW bits according to RCC_USBCLK value */
+     75            RCC->CFGR3 |= 0;
+     76            
+     77            /* Configure the Clock Recovery System */
+     78            CRS_Config();  
+     79          #else 
+     80            /* Configure PLL to be used as USB clock:
+     81               - Enable HSE external clock (for this example the system is clocked by HSI48
+     82                 managed by the SystemInit() function at the application startup)
+     83               - Enable PLL
+     84               - Select PLL as USB clock */
+     85            /* Enable HSE */
+     86            RCC_HSEConfig(RCC_HSE_ON);
+     87            
+     88            /* Wait till HSE is ready */
+     89            while (RCC_GetFlagStatus(RCC_FLAG_HSERDY) == RESET)
+     90            {}
+     91            
+     92            /* Enable PLL */
+     93            RCC_PLLCmd(ENABLE);
+     94            
+     95            /* Wait till PLL is ready */
+     96            while (RCC_GetFlagStatus(RCC_FLAG_PLLRDY) == RESET)
+     97            {}
+     98            
+     99            /* Configure USBCLK from PLL clock */
+    100            RCC_USBCLKConfig(RCC_USBCLK_PLLCLK); 
+    101          #endif /*USB_CLOCK_SOURCE_CRS */ 
+    102            
+    103          
+    104            
+    105            
+    106            
+    107          #ifdef USB_DEVICE_LOW_PWR_MGMT_SUPPORT  
+    108            
+    109            EXTI_InitTypeDef EXTI_InitStructure;
+    110            
+    111            /* Enable the PWR clock */
+    112            RCC_APB1PeriphClockCmd(RCC_APB1Periph_PWR, ENABLE);
+    113            
+    114          
+    115            
+    116            
+    117            /* EXTI line 18 is connected to the USB Wakeup from suspend event   */
+    118            EXTI_ClearITPendingBit(EXTI_Line18);
+    119            EXTI_InitStructure.EXTI_Line = EXTI_Line18; 
+    120            /*Must Configure the EXTI Line 18 to be sensitive to rising edge*/
+    121            EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising;
+    122            EXTI_InitStructure.EXTI_Mode = EXTI_Mode_Interrupt;
+    123            EXTI_InitStructure.EXTI_LineCmd = ENABLE;
+    124            EXTI_Init(&EXTI_InitStructure);
+    125          #endif /*USB_DEVICE_LOW_PWR_MGMT_SUPPORT */
+    126            
+    127            
+    128            /* Enable clock on PortA*/
+    129            //RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+    130          }
+    131          
+    132          /**
+    133            * @brief  Enable USB Global interrupt
+    134            * @param  None
+    135            * @retval None
+    136            */
+    137          void USB_BSP_EnableInterrupt(USB_CORE_HANDLE *pdev)
+    138          {
+    139            //NVIC_InitTypeDef NVIC_InitStructure;
+    140            
+    141            /* Enable the USB interrupt */
+    142            //NVIC_InitStructure.NVIC_IRQChannel = USB_IRQn;
+    143            NVIC_EnableIRQ(USB_IRQn);
+    144            NVIC_SetPriority(USB_IRQn, USB_IT_PRIO);
+    145            
+    146            
+    147            //NVIC_InitStructure.NVIC_IRQChannelPriority = USB_IT_PRIO;
+    148            //NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
+    149            //NVIC_Init(&NVIC_InitStructure);
+    150            
+    151            //
+    152          
+    153          }
+    154          
+    155          #if defined USB_CLOCK_SOURCE_CRS
+    156          /**
+    157            * @brief  Configure CRS peripheral to automatically trim the HSI 
+    158            *         oscillator according to USB SOF
+    159            * @param  None
+    160            * @retval None
+    161            */
+    162          static void CRS_Config(void)
+    163          {
+    164            /*Enable CRS Clock*/
+    165            //RCC_APB1PeriphClockCmd(RCC_APB1Periph_CRS, ENABLE);
+    166            RCC->APB1ENR |= RCC_APB1ENR_CRSEN;
+    167            
+    168            /* Select USB SOF as synchronization source */
+    169            //CRS_SynchronizationSourceConfig(CRS_SYNCSource_USB);
+    170            CRS->CFGR &= ~CRS_CFGR_SYNCSRC;
+    171            CRS->CFGR |= CRS_CFGR_SYNCSRC_1;
+    172            
+    173            
+    174            /*Enables the automatic hardware adjustment of TRIM bits: AUTOTRIMEN:*/
+    175            //CRS_AutomaticCalibrationCmd(ENABLE);
+    176            CRS->CR |= CRS_CR_AUTOTRIMEN;
+    177            
+    178            /*Enables the oscillator clock for frequency error counter CEN*/
+    179            //CRS_FrequencyErrorCounterCmd(ENABLE);
+    180            CRS->CR |= CRS_CR_CEN;
+    181          }
+    182          
+    183          #endif
+    184          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   CRS_Config
+       0   NVIC_EnableIRQ
+      20   NVIC_SetPriority
+       8   USB_BSP_EnableInterrupt
+         8   -> NVIC_EnableIRQ
+         8   -> NVIC_SetPriority
+       8   USB_BSP_Init
+         8   -> CRS_Config
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable3
+       4  ??DataTable3_1
+       4  ??DataTable3_2
+       4  ??DataTable3_3
+       4  ??DataTable3_4
+       4  ??DataTable3_5
+       4  ??DataTable3_6
+       4  ??DataTable3_7
+      66  CRS_Config
+      14  NVIC_EnableIRQ
+     132  NVIC_SetPriority
+      20  USB_BSP_EnableInterrupt
+      44  USB_BSP_Init
+
+ 
+ 308 bytes in section .text
+ 
+ 308 bytes of CODE memory
+
+Errors: none
+Warnings: none

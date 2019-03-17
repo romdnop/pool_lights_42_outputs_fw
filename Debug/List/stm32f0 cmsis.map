@@ -1,0 +1,508 @@
+###############################################################################
+#
+# IAR ELF Linker V7.80.3.12102/W32 for ARM                05/Jan/2019  18:15:30
+# Copyright 2007-2016 IAR Systems AB.
+#
+#    Output file  =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Exe\stm32f0 cmsis.out
+#    Map file     =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\stm32f0 cmsis.map
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\can.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\main.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\queue.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\startup_stm32f072.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\stm32_it.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\system_stm32f0xx.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\timer.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usb_bsp.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usb_core.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usb_dcd.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usb_dcd_int.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_cdc_core.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_cdc_vcp.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_core.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_desc.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_ioreq.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_pwr.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_req.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_usr.o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\utils.o -o
+#        "D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Exe\stm32f0
+#        cmsis.out" --map
+#        "D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\stm32f0
+#        cmsis.map" --config
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\can_hacker.icf --semihosting
+#        --entry __iar_program_start --no_exceptions --no_vfe
+#
+###############################################################################
+
+*******************************************************************************
+*** RUNTIME MODEL ATTRIBUTES
+***
+
+CppFlavor       = *
+__SystemLibrary = DLib
+
+
+*******************************************************************************
+*** PLACEMENT SUMMARY
+***
+
+"A0":  place at 0x08000000 { ro section .intvec };
+"P1":  place in [from 0x08000000 to 0x0800ffff] { ro };
+"P2":  place in [from 0x20000000 to 0x20003fff] { rw, block CSTACK, block HEAP };
+initialize by copy { rw };
+
+  Section            Kind        Address    Size  Object
+  -------            ----        -------    ----  ------
+"A0":                                       0xc0
+  .intvec            ro code  0x08000000    0xc0  startup_stm32f072.o [1]
+                            - 0x080000c0    0xc0
+
+"P1":                                     0x3674
+  .text              ro code  0x080000c0   0xb46  can.o [1]
+  .text              ro code  0x08000c06    0xb6  utils.o [1]
+  .text              ro code  0x08000cbc   0x612  usbd_req.o [1]
+  .text              ro code  0x080012ce    0xcc  usbd_ioreq.o [1]
+  .text              ro code  0x0800139a    0x7e  lz77_init_single.o [4]
+  .text              ro code  0x08001418   0x50c  usb_dcd.o [1]
+  .text              ro code  0x08001924   0x2dc  usbd_core.o [1]
+  .text              ro code  0x08001c00   0x4b4  usb_core.o [1]
+  .text              ro code  0x080020b4   0x134  usb_bsp.o [1]
+  .text              ro code  0x080021e8   0x11c  usbd_desc.o [1]
+  .text              ro code  0x08002304    0xae  I32DivModFast.o [4]
+  .text              ro code  0x080023b2     0xa  usbd_usr.o [1]
+  .text              ro code  0x080023bc     0x2  IntDivZer.o [4]
+  .text              ro code  0x080023be     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x080023c0   0x464  usb_dcd_int.o [1]
+  .text              ro code  0x08002824   0x130  usbd_pwr.o [1]
+  .text              ro code  0x08002954   0x3a8  usbd_cdc_core.o [1]
+  .text              ro code  0x08002cfc   0x2be  usbd_cdc_vcp.o [1]
+  .text              ro code  0x08002fba    0xba  queue.o [1]
+  .text              ro code  0x08003074    0x34  ABImemcpy.o [4]
+  .text              ro code  0x080030a8   0x228  main.o [1]
+  .text              ro code  0x080032d0   0x160  system_stm32f0xx.o [1]
+  .text              ro code  0x08003430    0x68  timer.o [1]
+  .rodata            const    0x08003498    0x44  usbd_cdc_core.o [1]
+  .text              ro code  0x080034dc    0x3c  zero_init3.o [4]
+  .text              ro code  0x08003518    0x28  stm32_it.o [1]
+  .text              ro code  0x08003540    0x28  data_init.o [4]
+  .rodata            const    0x08003568    0x24  usbd_desc.o [1]
+  .iar.init_table    const    0x0800358c    0x20  - Linker created -
+  .text              ro code  0x080035ac    0x1a  cmain.o [4]
+  .text              ro code  0x080035c6     0x4  low_level_init.o [3]
+  .text              ro code  0x080035ca     0x8  exit.o [3]
+  .text              ro code  0x080035d2     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x080035d4     0xa  cexit.o [4]
+  .text              ro code  0x080035de     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x080035e0    0x14  exit.o [5]
+  .rodata            const    0x080035f4    0x14  usbd_desc.o [1]
+  .rodata            const    0x08003608    0x14  usbd_desc.o [1]
+  .rodata            const    0x0800361c    0x10  usbd_desc.o [1]
+  .text              ro code  0x0800362c    0x10  startup_stm32f072.o [1]
+  .rodata            const    0x0800363c     0xc  usbd_desc.o [1]
+  .text              ro code  0x08003648     0xc  cstartup_M.o [4]
+  .rodata            const    0x08003654     0x8  usbd_cdc_vcp.o [1]
+  .rodata            const    0x0800365c     0x8  usbd_cdc_vcp.o [1]
+  .rodata            const    0x08003664     0x8  usbd_cdc_vcp.o [1]
+  .rodata            const    0x0800366c     0x4  usbd_desc.o [1]
+  .text              ro code  0x08003670     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003672     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003674     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003676     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003678     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800367a     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800367c     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800367e     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003680     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003682     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003684     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003686     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003688     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800368a     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800368c     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800368e     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003690     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003692     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003694     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003696     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x08003698     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800369a     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800369c     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x0800369e     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x080036a0     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x080036a2     0x2  startup_stm32f072.o [1]
+  .text              ro code  0x080036a4     0x2  startup_stm32f072.o [1]
+  .rodata            const    0x080036a6     0x0  zero_init3.o [4]
+  .rodata            const    0x080036a6     0x0  lz77_init_single.o [4]
+  Initializer bytes  const    0x080036a6    0x8e  <for P2-1>
+                            - 0x08003734  0x3674
+
+"P2", part 1 of 3:                          0xb5
+  P2-1                        0x20000000    0xb5  <Init block>
+    .data            inited   0x20000000     0x4  usbd_cdc_core.o [1]
+    .data            inited   0x20000004    0x24  usbd_cdc_core.o [1]
+    .data            inited   0x20000028     0x8  usbd_cdc_vcp.o [1]
+    .data            inited   0x20000030     0x4  usbd_cdc_vcp.o [1]
+    .data            inited   0x20000034    0x14  usbd_cdc_vcp.o [1]
+    .data            inited   0x20000048    0x1c  usbd_core.o [1]
+    .data            inited   0x20000064     0x4  usbd_core.o [1]
+    .data            inited   0x20000068    0x1c  usbd_desc.o [1]
+    .data            inited   0x20000084    0x1c  usbd_desc.o [1]
+    .data            inited   0x200000a0    0x14  usbd_usr.o [1]
+    .data            inited   0x200000b4     0x1  can.o [1]
+                            - 0x200000b5    0xb5
+
+"P2", part 2 of 3:                         0x800
+  CSTACK                      0x200000b8   0x800  <Block>
+    CSTACK           uninit   0x200000b8   0x800  <Block tail>
+                            - 0x200008b8   0x800
+
+"P2", part 3 of 3:                         0x334
+  .bss               zero     0x200008b8   0x168  main.o [1]
+  .bss               zero     0x20000a20    0xa0  queue.o [1]
+  .bss               zero     0x20000ac0    0x40  usbd_cdc_core.o [1]
+  .bss               zero     0x20000b00    0x40  usbd_cdc_core.o [1]
+  .bss               zero     0x20000b40    0x20  can.o [1]
+  .bss               zero     0x20000b60    0x20  usbd_req.o [1]
+  .bss               zero     0x20000b80    0x14  can.o [1]
+  .bss               zero     0x20000b94    0x14  can.o [1]
+  .bss               zero     0x20000ba8     0x8  queue.o [1]
+  .bss               zero     0x20000bb0     0x8  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bb8     0x4  usb_dcd.o [1]
+  .bss               zero     0x20000bbc     0x4  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bc0     0x4  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bc4     0x4  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bc8     0x4  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bcc     0x4  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bd0     0x4  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bd4     0x4  usbd_cdc_core.o [1]
+  .bss               zero     0x20000bd8     0x4  usbd_pwr.o [1]
+  .bss               zero     0x20000bdc     0x4  usbd_pwr.o [1]
+  .bss               zero     0x20000be0     0x4  usbd_req.o [1]
+  .bss               zero     0x20000be4     0x1  can.o [1]
+  .bss               zero     0x20000be5     0x1  main.o [1]
+  .bss               zero     0x20000be6     0x1  main.o [1]
+  .bss               zero     0x20000be7     0x1  usbd_cdc_core.o [1]
+  .bss               zero     0x20000be8     0x1  usbd_req.o [1]
+                            - 0x20000be9   0x331
+
+
+*******************************************************************************
+*** INIT TABLE
+***
+
+          Address     Size
+          -------     ----
+Zero (__iar_zero_init3)
+    1 destination range, total size 0x331:
+          0x200008b8  0x331
+
+Copy/lz77 (__iar_lz77_init_single3)
+    1 source range, total size 0x8e (78% of destination):
+          0x080036a6   0x8e
+    1 destination range, total size 0xb5:
+          0x20000000   0xb5
+
+
+
+*******************************************************************************
+*** MODULE SUMMARY
+***
+
+    Module               ro code  ro data  rw data
+    ------               -------  -------  -------
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj: [1]
+    can.o                  2 886        1       74
+    main.o                   552               362
+    queue.o                  186               168
+    startup_stm32f072.o      268
+    stm32_it.o                40
+    system_stm32f0xx.o       352
+    timer.o                  104
+    usb_bsp.o                308
+    usb_core.o             1 204
+    usb_dcd.o              1 292                 4
+    usb_dcd_int.o          1 124
+    usbd_cdc_core.o          936       99      205
+    usbd_cdc_vcp.o           702       49       32
+    usbd_core.o              732       25       32
+    usbd_desc.o              284      152       56
+    usbd_ioreq.o             204
+    usbd_pwr.o               304                 8
+    usbd_req.o             1 554                37
+    usbd_usr.o                10       16       20
+    utils.o                  182
+    ----------------------------------------------
+    Total:                13 224      342      998
+
+command line: [2]
+    ----------------------------------------------
+    Total:
+
+dl6M_tln.a: [3]
+    exit.o                     8
+    low_level_init.o           4
+    ----------------------------------------------
+    Total:                    12
+
+rt6M_tl.a: [4]
+    ABImemcpy.o               52
+    I32DivModFast.o          174
+    IntDivZer.o                2
+    cexit.o                   10
+    cmain.o                   26
+    cstartup_M.o              12
+    data_init.o               40
+    lz77_init_single.o       126
+    zero_init3.o              60
+    ----------------------------------------------
+    Total:                   502
+
+shb_l.a: [5]
+    exit.o                    20
+    ----------------------------------------------
+    Total:                    20
+
+    Linker created                     32    2 048
+--------------------------------------------------
+    Grand Total:          13 758      374    3 046
+
+
+*******************************************************************************
+*** ENTRY LIST
+***
+
+Entry                      Address   Size  Type      Object
+-----                      -------   ----  ----      ------
+.iar.init_table$$Base   0x0800358c          --   Gb  - Linker created -
+.iar.init_table$$Limit  0x080035ac          --   Gb  - Linker created -
+?main                   0x080035ad         Code  Gb  cmain.o [4]
+ADDRESS                 0x20000be0    0x4  Data  Gb  usbd_req.o [1]
+APP_Rx_Buffer           0x20000b00   0x40  Data  Gb  usbd_cdc_core.o [1]
+APP_Rx_length           0x20000bcc    0x4  Data  Gb  usbd_cdc_core.o [1]
+APP_Rx_ptr_in           0x20000bc4    0x4  Data  Gb  usbd_cdc_core.o [1]
+APP_Rx_ptr_out          0x20000bc8    0x4  Data  Gb  usbd_cdc_core.o [1]
+CAN_DevEnterInitMode    0x080001e7   0x24  Code  Gb  can.o [1]
+CAN_DevInit             0x080000c1  0x126  Code  Gb  can.o [1]
+CAN_DevLeaveInitMode    0x0800020b   0x18  Code  Gb  can.o [1]
+CAN_DevReceiveMsg       0x08000645   0x8c  Code  Gb  can.o [1]
+CAN_DevSetBaud          0x08000223   0x8c  Code  Gb  can.o [1]
+CAN_DevSetCustomBaud    0x080002bd   0x98  Code  Gb  can.o [1]
+CAN_DevStrToStruct      0x08000921  0x2e6  Code  Gb  can.o [1]
+CAN_DevStructDeInit     0x080006dd   0x32  Code  Gb  can.o [1]
+CAN_DevStructToStr      0x0800070f  0x1ec  Code  Gb  can.o [1]
+CAN_DevTransmitMsg      0x080003b5  0x290  Code  Gb  can.o [1]
+CEC_CAN_IRQHandler      0x0800352d    0xe  Code  Gb  stm32_it.o [1]
+CRS_Config              0x08002187   0x42  Code  Lc  usb_bsp.o [1]
+CSTACK$$Base            0x200000b8          --   Gb  - Linker created -
+CSTACK$$Limit           0x200008b8          --   Gb  - Linker created -
+CTR                     0x080023c1  0x2fe  Code  Gb  usb_dcd_int.o [1]
+ClearDTOG_RX            0x08001d45   0x2e  Code  Gb  usb_core.o [1]
+ClearDTOG_TX            0x08001d73   0x2e  Code  Gb  usb_core.o [1]
+CmdBuff                 0x20000bb0    0x8  Data  Gb  usbd_cdc_core.o [1]
+DCD_DevConnect          0x080018f9   0x14  Code  Gb  usb_dcd.o [1]
+DCD_EP_Close            0x080015ff   0xaa  Code  Gb  usb_dcd.o [1]
+DCD_EP_ClrStall         0x08001859   0x5c  Code  Gb  usb_dcd.o [1]
+DCD_EP_Open             0x080014ab  0x154  Code  Gb  usb_dcd.o [1]
+DCD_EP_PrepareRx        0x080016a9   0x74  Code  Gb  usb_dcd.o [1]
+DCD_EP_SetAddress       0x080018b5   0x44  Code  Gb  usb_dcd.o [1]
+DCD_EP_Stall            0x080017cb   0x8e  Code  Gb  usb_dcd.o [1]
+DCD_EP_Tx               0x0800171d   0xae  Code  Gb  usb_dcd.o [1]
+DCD_Init                0x08001419   0x40  Code  Gb  usb_dcd.o [1]
+DCD_PMA_Config          0x0800145d   0x4e  Code  Gb  usb_dcd.o [1]
+FreeUserBuffer          0x08001fe9   0x4a  Code  Gb  usb_core.o [1]
+GPIO_Setup              0x08003241   0x3c  Code  Gb  main.o [1]
+GetENDPOINT             0x08001c1b    0xe  Code  Gb  usb_core.o [1]
+GetEPDblBuf0Count       0x08001fad   0x1a  Code  Gb  usb_core.o [1]
+GetEPDblBuf1Count       0x08001fcd   0x1a  Code  Gb  usb_core.o [1]
+GetEPRxCount            0x08001e61   0x1a  Code  Gb  usb_core.o [1]
+GetEPTxCount            0x08001e47   0x1a  Code  Gb  usb_core.o [1]
+Get_SerialNum           0x08002257   0x30  Code  Gb  usbd_desc.o [1]
+Handle_USBAsynchXfer    0x08002bed   0xd2  Code  Lc  usbd_cdc_core.o [1]
+HardFault_Handler       0x0800351b    0x4  Code  Gb  stm32_it.o [1]
+IntToUnicode            0x080022bd   0x48  Code  Lc  usbd_desc.o [1]
+NMI_Handler             0x08003519    0x2  Code  Gb  stm32_it.o [1]
+NVIC_EnableIRQ          0x080020b5    0xe  Code  Lc  usb_bsp.o [1]
+NVIC_SetPriority        0x080020c3   0x84  Code  Lc  usb_bsp.o [1]
+PMAToUserBufferCopy     0x08002075   0x28  Code  Gb  usb_core.o [1]
+PendSV_Handler          0x08003521    0x2  Code  Gb  stm32_it.o [1]
+Region$$Table$$Base     0x0800358c          --   Gb  - Linker created -
+Region$$Table$$Limit    0x080035ac          --   Gb  - Linker created -
+Resume                  0x08002867   0xd8  Code  Gb  usbd_pwr.o [1]
+ResumeS                 0x20000bd8    0x4  Data  Gb  usbd_pwr.o [1]
+Resume_Init             0x0800284b   0x1c  Code  Gb  usbd_pwr.o [1]
+SVC_Handler             0x0800351f    0x2  Code  Gb  stm32_it.o [1]
+SetBTABLE               0x08001c11    0xa  Code  Gb  usb_core.o [1]
+SetCNTR                 0x08001c01    0x8  Code  Gb  usb_core.o [1]
+SetEPDblBuffAddr        0x08001e7d   0x3e  Code  Gb  usb_core.o [1]
+SetEPDblBuffCount       0x08001ecd   0xd4  Code  Gb  usb_core.o [1]
+SetEPDoubleBuff         0x08001cbf   0x20  Code  Gb  usb_core.o [1]
+SetEPRxAddr             0x08001dc9   0x1e  Code  Gb  usb_core.o [1]
+SetEPRxCount            0x08001dfd   0x4a  Code  Gb  usb_core.o [1]
+SetEPRxStatus           0x08001c83   0x3c  Code  Gb  usb_core.o [1]
+SetEPTxAddr             0x08001da1   0x1e  Code  Gb  usb_core.o [1]
+SetEPTxCount            0x08001de7   0x16  Code  Gb  usb_core.o [1]
+SetEPTxStatus           0x08001c4b   0x38  Code  Gb  usb_core.o [1]
+SetEPType               0x08001c29   0x22  Code  Gb  usb_core.o [1]
+SetISTR                 0x08001c09    0x8  Code  Gb  usb_core.o [1]
+SetSysClock             0x0800333f   0xbe  Code  Lc  system_stm32f0xx.o [1]
+Suspend                 0x08002825   0x26  Code  Gb  usbd_pwr.o [1]
+SysTick_Handler         0x08003523    0x2  Code  Gb  stm32_it.o [1]
+SystemInit              0x080032d1   0x6e  Code  Gb  system_stm32f0xx.o [1]
+TimerCheckOvf           0x08003461   0x1e  Code  Gb  timer.o [1]
+TimerInit               0x08003431   0x30  Code  Gb  timer.o [1]
+ToggleDTOG_RX           0x08001cfd   0x1e  Code  Gb  usb_core.o [1]
+ToggleDTOG_TX           0x08001d25   0x1e  Code  Gb  usb_core.o [1]
+USBD_CDC_cb             0x20000004   0x24  Data  Gb  usbd_cdc_core.o [1]
+USBD_ClrCfg             0x08001be7   0x1a  Code  Gb  usbd_core.o [1]
+USBD_ClrFeature         0x080011f9   0x38  Code  Lc  usbd_req.o [1]
+USBD_CtlContinueRx      0x08001345   0x1e  Code  Gb  usbd_ioreq.o [1]
+USBD_CtlContinueSendData
+                        0x080012f9   0x1e  Code  Gb  usbd_ioreq.o [1]
+USBD_CtlError           0x08001261   0x10  Code  Gb  usbd_req.o [1]
+USBD_CtlPrepareRx       0x08001317   0x2e  Code  Gb  usbd_ioreq.o [1]
+USBD_CtlReceiveStatus   0x0800137f   0x1c  Code  Gb  usbd_ioreq.o [1]
+USBD_CtlSendData        0x080012cf   0x2a  Code  Gb  usbd_ioreq.o [1]
+USBD_CtlSendStatus      0x08001363   0x1c  Code  Gb  usbd_ioreq.o [1]
+USBD_DCD_INT_cb         0x20000048   0x1c  Data  Gb  usbd_core.o [1]
+USBD_DCD_INT_fops       0x20000064    0x4  Data  Gb  usbd_core.o [1]
+USBD_DataInStage        0x08001a55   0xd0  Code  Lc  usbd_core.o [1]
+USBD_DataOutStage       0x080019c7   0x8e  Code  Lc  usbd_core.o [1]
+USBD_DeInit             0x0800196f    0x6  Code  Gb  usbd_core.o [1]
+USBD_DeviceDesc         0x08003608   0x14  Data  Gb  usbd_desc.o [1]
+USBD_GetConfig          0x08001151   0x48  Code  Lc  usbd_req.o [1]
+USBD_GetDescriptor      0x08000eed  0x152  Code  Lc  usbd_req.o [1]
+USBD_GetLen             0x080012b9   0x16  Code  Lc  usbd_req.o [1]
+USBD_GetStatus          0x08001199   0x3a  Code  Lc  usbd_req.o [1]
+USBD_GetString          0x08001271   0x48  Code  Gb  usbd_req.o [1]
+USBD_Init               0x08001925   0x4a  Code  Gb  usbd_core.o [1]
+USBD_LangIDDesc         0x0800366c    0x4  Data  Gb  usbd_desc.o [1]
+USBD_ParseSetupRequest  0x08001231   0x30  Code  Gb  usbd_req.o [1]
+USBD_Reset              0x08001b29   0x4a  Code  Lc  usbd_core.o [1]
+USBD_Resume             0x08001b73   0x16  Code  Lc  usbd_core.o [1]
+USBD_SOF                0x08001ba3   0x20  Code  Lc  usbd_core.o [1]
+USBD_SetAddress         0x0800103f   0x54  Code  Lc  usbd_req.o [1]
+USBD_SetCfg             0x08001bc3   0x24  Code  Gb  usbd_core.o [1]
+USBD_SetConfig          0x08001093   0xb6  Code  Lc  usbd_req.o [1]
+USBD_SetConfig::cfgidx  0x20000be8    0x1  Data  Lc  usbd_req.o [1]
+USBD_SetFeature         0x080011d3   0x26  Code  Lc  usbd_req.o [1]
+USBD_SetupStage         0x08001975   0x52  Code  Lc  usbd_core.o [1]
+USBD_StdDevReq          0x08000cbd   0x7c  Code  Gb  usbd_req.o [1]
+USBD_StdEPReq           0x08000d8b  0x162  Code  Gb  usbd_req.o [1]
+USBD_StdItfReq          0x08000d39   0x52  Code  Gb  usbd_req.o [1]
+USBD_StrDesc            0x20000b60   0x20  Data  Gb  usbd_req.o [1]
+USBD_StringSerial       0x20000084   0x1c  Data  Gb  usbd_desc.o [1]
+USBD_Suspend            0x08001b89   0x1a  Code  Lc  usbd_core.o [1]
+USBD_USR_ConfigStrDescriptor
+                        0x0800222f   0x14  Code  Gb  usbd_desc.o [1]
+USBD_USR_DeviceConfigured
+                        0x080023b7    0x2  Code  Gb  usbd_usr.o [1]
+USBD_USR_DeviceDescriptor
+                        0x080021e9    0xa  Code  Gb  usbd_desc.o [1]
+USBD_USR_DeviceReset    0x080023b5    0x2  Code  Gb  usbd_usr.o [1]
+USBD_USR_DeviceResumed  0x080023bb    0x2  Code  Gb  usbd_usr.o [1]
+USBD_USR_DeviceSuspended
+                        0x080023b9    0x2  Code  Gb  usbd_usr.o [1]
+USBD_USR_Init           0x080023b3    0x2  Code  Gb  usbd_usr.o [1]
+USBD_USR_InterfaceStrDescriptor
+                        0x08002243   0x14  Code  Gb  usbd_desc.o [1]
+USBD_USR_LangIDStrDescriptor
+                        0x080021f3    0xa  Code  Gb  usbd_desc.o [1]
+USBD_USR_ManufacturerStrDescriptor
+                        0x08002211   0x14  Code  Gb  usbd_desc.o [1]
+USBD_USR_ProductStrDescriptor
+                        0x080021fd   0x14  Code  Gb  usbd_desc.o [1]
+USBD_USR_SerialStrDescriptor
+                        0x08002225    0xa  Code  Gb  usbd_desc.o [1]
+USBD_cdc_GetCfgDesc     0x08002cc9    0xa  Code  Lc  usbd_cdc_core.o [1]
+USB_BSP_EnableInterrupt
+                        0x08002173   0x14  Code  Gb  usb_bsp.o [1]
+USB_BSP_Init            0x08002147   0x2c  Code  Gb  usb_bsp.o [1]
+USB_Device_dev          0x200008b8  0x168  Data  Gb  main.o [1]
+USB_IRQHandler          0x08003525    0x8  Code  Gb  stm32_it.o [1]
+USB_Istr                0x080026f5  0x106  Code  Gb  usb_dcd_int.o [1]
+USB_Rx_Buffer           0x20000ac0   0x40  Data  Gb  usbd_cdc_core.o [1]
+USB_Send                0x20000030    0x4  Data  Gb  usbd_cdc_vcp.o [1]
+USB_Tx_State            0x20000be7    0x1  Data  Gb  usbd_cdc_core.o [1]
+USR_cb                  0x200000a0   0x14  Data  Gb  usbd_usr.o [1]
+USR_desc                0x20000068   0x1c  Data  Gb  usbd_desc.o [1]
+UserToPMABufferCopy     0x08002033   0x38  Code  Gb  usb_core.o [1]
+VCP_COMConfig           0x08002fb5    0x6  Code  Lc  usbd_cdc_vcp.o [1]
+VCP_Ctrl                0x08002d05   0xa6  Code  Lc  usbd_cdc_vcp.o [1]
+VCP_DataRx              0x08002de1  0x184  Code  Lc  usbd_cdc_vcp.o [1]
+VCP_DataTx              0x08002dab   0x36  Code  Lc  usbd_cdc_vcp.o [1]
+VCP_DeInit              0x08002d01    0x4  Code  Lc  usbd_cdc_vcp.o [1]
+VCP_Init                0x08002cfd    0x4  Code  Lc  usbd_cdc_vcp.o [1]
+VCP_fops                0x20000034   0x14  Data  Gb  usbd_cdc_vcp.o [1]
+__ICFEDIT_region_RAM_end__ {Abs}
+                        0x20003fff         Data  Gb  command line/config [2]
+__ICFEDIT_region_RAM_start__ {Abs}
+                        0x20000000         Data  Gb  command line/config [2]
+__aeabi_idiv0           0x080023bd         Code  Gb  IntDivZer.o [4]
+__aeabi_memcpy4         0x08003075         Code  Wk  ABImemcpy.o [4]
+__aeabi_uidiv           0x08002305         Code  Gb  I32DivModFast.o [4]
+__aeabi_uidivmod        0x08002305         Code  Gb  I32DivModFast.o [4]
+__cmain                 0x080035ad         Code  Gb  cmain.o [4]
+__exit                  0x080035e1   0x14  Code  Gb  exit.o [5]
+__iar_data_init3        0x08003541   0x28  Code  Gb  data_init.o [4]
+__iar_lz77_init_single3
+                        0x0800139b   0x7e  Code  Gb  lz77_init_single.o [4]
+__iar_program_start     0x08003649         Code  Gb  cstartup_M.o [4]
+__iar_zero_init3        0x080034dd   0x3c  Code  Gb  zero_init3.o [4]
+__low_level_init        0x080035c7    0x4  Code  Gb  low_level_init.o [3]
+__vector_table          0x08000000         Data  Gb  startup_stm32f072.o [1]
+_call_main              0x080035b9         Code  Gb  cmain.o [4]
+_exit                   0x080035d5         Code  Gb  cexit.o [4]
+_main                   0x080035c3         Code  Gb  cmain.o [4]
+blinkRx                 0x20000be5    0x1  Data  Gb  main.o [1]
+blinkTx                 0x20000be6    0x1  Data  Gb  main.o [1]
+canListenGlobal         0x200000b4    0x1  Data  Gb  can.o [1]
+canStateGlobal          0x20000be4    0x1  Data  Gb  can.o [1]
+can_lawicel_buff        0x20000b40   0x20  Data  Gb  can.o [1]
+can_messages            0x20000a20   0xa0  Data  Gb  queue.o [1]
+cdcCmd                  0x20000000    0x4  Data  Lc  usbd_cdc_core.o [1]
+cdcLen                  0x20000bd0    0x4  Data  Lc  usbd_cdc_core.o [1]
+exit                    0x080035cb    0x8  Code  Gb  exit.o [3]
+halfbyte_to_hexascii    0x08000c07   0x18  Code  Gb  utils.o [1]
+hexascii_to_halfbyte    0x08000c1f   0x44  Code  Gb  utils.o [1]
+last_packet             0x20000bc0    0x4  Data  Gb  usbd_cdc_core.o [1]
+linecoding              0x20000028    0x8  Data  Gb  usbd_cdc_vcp.o [1]
+main                    0x080030a9  0x198  Code  Gb  main.o [1]
+msgRx                   0x20000b94   0x14  Data  Gb  can.o [1]
+msgTx                   0x20000b80   0x14  Data  Gb  can.o [1]
+queue                   0x20000ba8    0x8  Data  Gb  queue.o [1]
+queue_init              0x08002fbb   0x3a  Code  Gb  queue.o [1]
+queue_pop               0x0800301f   0x56  Code  Gb  queue.o [1]
+queue_push              0x08002ff5   0x2a  Code  Gb  queue.o [1]
+remotewakeupon          0x20000bdc    0x4  Data  Gb  usbd_pwr.o [1]
+str_add                 0x08000c97   0x26  Code  Gb  utils.o [1]
+str_empty               0x08000c63   0x1e  Code  Gb  utils.o [1]
+str_len                 0x08000c81   0x16  Code  Gb  utils.o [1]
+usbd_cdc_AltSet         0x20000bbc    0x4  Data  Lc  usbd_cdc_core.o [1]
+usbd_cdc_CfgDesc        0x08003498   0x44  Data  Gb  usbd_cdc_core.o [1]
+usbd_cdc_DataIn         0x08002ae1   0xa6  Code  Gb  usbd_cdc_core.o [1]
+usbd_cdc_DataOut        0x08002b87   0x30  Code  Gb  usbd_cdc_core.o [1]
+usbd_cdc_DeInit         0x080029bd   0x28  Code  Gb  usbd_cdc_core.o [1]
+usbd_cdc_EP0_RxReady    0x08002abb   0x26  Code  Gb  usbd_cdc_core.o [1]
+usbd_cdc_Init           0x08002955   0x68  Code  Gb  usbd_cdc_core.o [1]
+usbd_cdc_SOF            0x08002bb7   0x24  Code  Gb  usbd_cdc_core.o [1]
+usbd_cdc_SOF::FrameCount
+                        0x20000bd4    0x4  Data  Lc  usbd_cdc_core.o [1]
+usbd_cdc_Setup          0x080029e5   0xd6  Code  Gb  usbd_cdc_core.o [1]
+wInterrupt_Mask         0x20000bb8    0x4  Data  Gb  usb_dcd.o [1]
+
+
+[1] = D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj
+[2] = command line
+[3] = dl6M_tln.a
+[4] = rt6M_tl.a
+[5] = shb_l.a
+
+  13 758 bytes of readonly  code memory
+     374 bytes of readonly  data memory
+   3 046 bytes of readwrite data memory
+
+Errors: none
+Warnings: none

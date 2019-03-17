@@ -1,0 +1,575 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       05/Jan/2019  18:15:29
+# Copyright 1999-2016 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\can.c
+#    Command line =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\can.c -D
+#        USE_FULL_ASSERT -lc
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
+#        --no_scheduling --debug --endian=little --cpu=Cortex-M0
+#        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
+#        (x86)\IAR Systems\Embedded Workbench
+#        7.5\arm\INC\c\DLib_Config_Normal.h" -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
+#        -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#    Locale       =  Russian_Russia.1251
+#    List file    =  
+#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\can.lst
+#    Object file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\can.o
+#
+###############################################################################
+
+D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\can.c
+      1          #include "can.h"
+      2          #include "utils.h"
+      3          #include <string.h>
+      4          
+      5          uint8_t canStateGlobal = CAN_STATE_CLOSE;
+      6          uint8_t canListenGlobal = CAN_LISTEN_LISTENTRANSMIT;
+      7          
+      8          extern uint8_t can_lawicel_buff[CAN_LAWICEL_MSG_MAX_LEN] = {0};
+      9          TypeDef_CAN_Msg msgTx;
+     10          TypeDef_CAN_Msg msgRx;
+     11          
+     12          void CAN_DevInit(void)
+     13          {
+     14            RCC->APB1ENR |= RCC_APB1ENR_CANEN;    //enable CAN clock
+     15            RCC->AHBENR |= RCC_AHBENR_GPIOBEN;    //clock tx and rx pins
+     16            RCC->AHBENR |= RCC_AHBENR_GPIOCEN;    //clock S pin
+     17            
+     18            //PIN8 and 9 alternative function PP
+     19            CAN_PORT->MODER &= ~(GPIO_MODER_MODER8|GPIO_MODER_MODER9);
+     20            CAN_PORT->MODER |= (GPIO_MODER_MODER8_1|GPIO_MODER_MODER9_1);
+     21            CAN_PORT->OSPEEDR |= (GPIO_OSPEEDER_OSPEEDR8|GPIO_OSPEEDER_OSPEEDR9);
+     22            CAN_PORT->PUPDR &= ~(GPIO_PUPDR_PUPDR8|GPIO_PUPDR_PUPDR9);
+     23            CAN_PORT->AFR[1] |= (GPIO_AFRH_AFR8 & 4);
+     24            CAN_PORT->AFR[1] |= (GPIO_AFRH_AFR9 & (4<<4));
+     25            
+     26            CAN_S_PORT->MODER &= ~(GPIO_MODER_MODER13);
+     27            CAN_S_PORT->MODER |= (GPIO_MODER_MODER13_0);
+     28            CAN_S_PORT->ODR &= ~GPIO_ODR_13; //transciever NORMAL mode
+     29            
+     30            CAN->MCR |= CAN_MCR_RESET;
+     31            while((CAN->MCR & CAN_MCR_RESET) != 0); // reset bit is set to zero after reset
+     32            CAN->MCR |= CAN_MCR_INRQ; //Initialization mode
+     33            while(!(CAN->MSR & CAN_MSR_INAK));
+     34            CAN->MCR &= ~CAN_MCR_SLEEP; //exit sleep mode
+     35            
+     36            if(CAN_DEBUG_MODE == 1)
+     37            {
+     38              //LOOP-BACK MODE
+     39              CAN->BTR |= (CAN_BTR_SILM | CAN_BTR_LBKM | 2<<20 | 3<<16 | 5 << 0);
+     40            }
+     41            else
+     42            {
+     43              CAN->BTR = 0x001c0005;
+     44            }
+     45          
+     46            CAN->MCR &= ~CAN_MCR_INRQ;
+     47            while((CAN->MSR & CAN_MSR_INAK));
+     48            
+     49          
+     50          
+     51            CAN->FMR |= CAN_FMR_FINIT;
+     52            CAN->FA1R |= CAN_FA1R_FACT0;
+     53            CAN->FM1R &= ~CAN_FM1R_FBM0;          //MASK mode
+     54            CAN->sFilterRegister[0].FR1 = 0;      //all messages are receive
+     55            CAN->FMR &= ~CAN_FMR_FINIT;
+     56          }
+     57          
+     58          void CAN_DevEnterInitMode(void)
+     59          {
+     60            CAN->MCR |= CAN_MCR_INRQ; //Initialization mode
+     61            while(!(CAN->MSR & CAN_MSR_INAK));
+     62            CAN->MCR &= ~CAN_MCR_SLEEP; //exit sleep mode
+     63          }
+     64          
+     65          
+     66          void CAN_DevLeaveInitMode(void)
+     67          {
+     68            CAN->MCR &= ~CAN_MCR_INRQ;
+     69            while((CAN->MSR & CAN_MSR_INAK));
+     70          }
+     71          
+     72          
+     73          //magic numbers
+     74          uint8_t CAN_DevSetBaud(uint8_t baud)
+     75          {
+     76            CAN_DevEnterInitMode();
+     77            switch(baud)
+     78            {
+     79              case '0':       //10kbs
+     80                CAN->BTR = 0x001c012b;
+     81                break;
+     82              case '1':       //20kbs
+     83                CAN->BTR = 0x001c0095;
+     84                break;
+     85              case '2':       //50kbs
+     86                CAN->BTR = 0x001c003b;
+     87                break;
+     88              case '3':       //100kbs
+     89                CAN->BTR = 0x001c001d;
+     90                break;
+     91              case '4':       //125kbs
+     92                CAN->BTR = 0x001c0017;
+     93                break;
+     94              case '5':       //250kbs
+     95                CAN->BTR = 0x001c000b;
+     96                break;
+     97              case '6':       //500kbs
+     98                CAN->BTR = 0x001c0005;
+     99                break;
+    100              case '7':       //800kbs
+    101                CAN->BTR = 0x001b0003;
+    102                break;
+    103              case '8':       //1Mbs
+    104                CAN->BTR = 0x001c0002;
+    105                break;
+    106              case '9':       //User defined
+    107                //CAN->BTR//CAN_DevSetBaud(9);
+    108                CAN->BTR = 0x001c0005;
+    109                break;
+    110              default:
+    111                CAN->BTR = 0x001c0005;    //500kbs
+    112                break;
+    113            }
+    114            CAN_DevLeaveInitMode();
+    115            return 1;
+    116          }
+    117          
+    118          
+    119          
+    120          uint8_t CAN_DevSetCustomBaud(uint8_t *baudBuf)
+    121          {
+    122            uint8_t btr0 = 0, btr1 = 0; //see sja1000 datasheet for CAN bitrate setup, page 50
+    123            if(baudBuf[0] != 's')
+    124            {
+    125              return 0;
+    126            }
+    127            CAN_DevEnterInitMode();
+    128            btr0 = hexascii_to_halfbyte(baudBuf[2]);
+    129            btr0 |= (hexascii_to_halfbyte(baudBuf[1])<<4)&0xF0;
+    130            btr1 = hexascii_to_halfbyte(baudBuf[4]);
+    131            btr1 |= (hexascii_to_halfbyte(baudBuf[3])<<4)&0xF0;
+    132            CAN->BTR =  0;
+    133            //set SJA bits
+    134            CAN->BTR |= (uint32_t)(CAN_BTR_SJW & (uint32_t)((btr0 & 0xC0)<<18));
+    135            //BRP setup
+    136            CAN->BTR |= (uint32_t)(CAN_BTR_BRP & ((uint32_t)btr0&0x3F));
+    137            //TSR setup
+    138            CAN->BTR |= (uint32_t)(CAN_BTR_TS2 & (uint32_t)((btr1 &0x70)<<16));
+    139            CAN->BTR |= (uint32_t)(CAN_BTR_TS1 & (uint32_t)((btr1 & 0xF)<<16));
+    140          
+    141            CAN_DevLeaveInitMode();
+    142            return 1;
+    143          }
+    144          
+    145          
+    146          
+    147          uint8_t CAN_DevTransmitMsg(TypeDef_CAN_Msg *msg)
+    148          {
+    149            //set identifier type
+    150            uint8_t i = 0;
+    151            if(CAN->TSR & CAN_TSR_TME0)   //if mailbox is empty
+    152            {
+    153              i = 0;
+    154            }
+    155            else if(CAN->TSR & CAN_TSR_TME1)   //if mailbox is empty
+    156            {
+    157              i = 1;
+    158            }
+    159            else if(CAN->TSR & CAN_TSR_TME2)   //if mailbox is empty
+    160            {
+    161              i = 2;
+    162            }
+    163            if(i<3)
+    164            {
+    165              CAN->sTxMailBox[i].TIR = 0;
+    166              if(msg->IDE == CAN_MSG_ID_EXTENDED)
+    167              {
+    168                CAN->sTxMailBox[i].TIR |= CAN_TI0R_IDE;
+    169                CAN->sTxMailBox[i].TIR |= (uint32_t)((msg->extId << 16) & 0x1F0000);
+    170                CAN->sTxMailBox[i].TIR |= (uint32_t)((msg->extId << 3) & 0xFFF8);
+    171              }
+    172              else
+    173              {
+    174                CAN->sTxMailBox[i].TIR &= ~CAN_TI0R_IDE;
+    175                CAN->sTxMailBox[i].TIR |= (uint32_t)(msg->stdId << 21);
+    176              }
+    177              if(msg->RTR)
+    178              {
+    179                CAN->sTxMailBox[i].TIR |= CAN_TI0R_RTR;
+    180                CAN->sTxMailBox[i].TDTR = 0;
+    181                CAN->sTxMailBox[i].TDTR |= (uint32_t)(msg->DLC & 0xF);
+    182                CAN->sTxMailBox[i].TIR |= CAN_TI0R_TXRQ;
+    183                return 1;
+    184              }
+    185              CAN->sTxMailBox[i].TDLR = 0x00;
+    186              CAN->sTxMailBox[i].TDHR = 0x00;
+    187              CAN->sTxMailBox[i].TDHR |= (uint32_t)((msg->Data[7]<<24) & CAN_TDH0R_DATA7);
+    188              CAN->sTxMailBox[i].TDHR |= (uint32_t)((msg->Data[6]<<16) & CAN_TDH0R_DATA6);
+    189              CAN->sTxMailBox[i].TDHR |= (uint32_t)((msg->Data[5]<<8) & CAN_TDH0R_DATA5);
+    190              CAN->sTxMailBox[i].TDHR |= (uint32_t)((msg->Data[4]<<0) & CAN_TDH0R_DATA4);
+    191              CAN->sTxMailBox[i].TDLR |= (uint32_t)((msg->Data[3]<<24) & CAN_TDL0R_DATA3);
+    192              CAN->sTxMailBox[i].TDLR |= (uint32_t)((msg->Data[2]<<16) & CAN_TDL0R_DATA2);
+    193              CAN->sTxMailBox[i].TDLR |= (uint32_t)((msg->Data[1]<<8) & CAN_TDL0R_DATA1);
+    194              CAN->sTxMailBox[i].TDLR |= (uint32_t)((msg->Data[0]<<0) & CAN_TDL0R_DATA0);
+    195              CAN->sTxMailBox[i].TDTR = 0;
+    196              CAN->sTxMailBox[i].TDTR |= (uint32_t)(msg->DLC & 0xF);
+    197              CAN->sTxMailBox[i].TIR |= CAN_TI0R_TXRQ;
+    198              return 1;
+    199            }
+    200            return 0;
+    201          }
+    202          
+    203          
+    204          
+    205          
+    206          uint8_t CAN_DevReceiveMsg(TypeDef_CAN_Msg *msg)
+    207          {
+    208            uint8_t i;
+    209            CAN_DevStructDeInit(msg);
+    210            //get
+    211            if(CAN->sFIFOMailBox[0].RIR & CAN_RI0R_IDE)  //get ID, check if extended
+    212            {
+    213              //extended
+    214              msg->extId = (CAN->sFIFOMailBox[0].RIR >> 3);
+    215              msg->IDE = CAN_MSG_ID_EXTENDED;
+    216            }
+    217            else
+    218            {
+    219              msg->stdId = (CAN->sFIFOMailBox[0].RIR >> 21);
+    220            }
+    221            if(CAN->sFIFOMailBox[0].RIR & CAN_RI0R_RTR)  //check for RTR flag
+    222            {
+    223              msg->RTR = 1;       //data request
+    224            }
+    225            msg->DLC = (CAN->sFIFOMailBox[0].RDTR & 0xF); //get data length
+    226            //copy data
+    227            for(i=0;i<msg->DLC;i++)
+    228            {
+    229              if(i<4)
+    230              {
+    231                msg->Data[i] = (CAN->sFIFOMailBox[0].RDLR >> (i*8)) & 0xFF;
+    232              }
+    233              else
+    234              {
+    235                msg->Data[i] = (CAN->sFIFOMailBox[0].RDHR >> (i*8-32)) & 0xFF;
+    236              }
+    237            }
+    238            CAN->RF0R |= CAN_RF0R_RFOM0;  //release FIFO
+    239          
+    240            return 1;
+    241          }
+    242          
+    243          
+    244          
+    245          uint8_t CAN_DevStructDeInit(TypeDef_CAN_Msg *msg)
+    246          {
+    247            uint8_t i;
+    248            msg->DLC = 0;
+    249            msg->extId = 0;
+    250            msg->stdId = 0;
+    251            msg->IDE = CAN_MSG_ID_STANDART;
+    252            msg->RTR = 0;
+    253            for(i=0;i<8;i++)
+    254            {
+    255              msg->Data[i] = 0;
+    256            }
+    257            return 1;
+    258          }
+    259          
+    260          
+    261          
+    262          
+    263          uint8_t CAN_DevStructInit(TypeDef_CAN_Msg *msg, uint8_t *buff, uint32_t id, uint8_t dlc)
+    264          {
+    265            uint8_t i; //WRONG!!!111
+    266            CAN_DevStructDeInit(msg);
+    267            if(id & 0x400)        //if extended
+    268            {
+    269              msg->IDE = CAN_MSG_ID_EXTENDED;
+    270              msg->extId = id;
+    271            }
+    272            //copy buffer to transmitter
+    273            for(i=0;i<8;i++)
+    274            {
+    275              msg->Data[i] = buff[i];
+    276            }
+    277            msg->DLC = dlc; //WRONG!!!1111
+    278            msg->stdId = id;
+    279            return 1;
+    280          }
+    281          
+    282          
+    283          
+    284          //from CAN to LAWICEL
+    285          uint8_t CAN_DevStructToStr(TypeDef_CAN_Msg *msg, uint8_t *str)
+    286          {
+    287            uint8_t str_pointer = 1,i=0;
+    288            str_empty(str, CAN_LAWICEL_MSG_MAX_LEN);
+    289            if(msg->IDE == CAN_MSG_ID_EXTENDED)
+    290            {
+    291              if(msg->RTR == 1)
+    292              {
+    293                str_pointer = str_add(str,(uint8_t *)"R", (uint8_t)(str_len((uint8_t *)"R")));
+    294              }
+    295              else
+    296              {
+    297                str_pointer = str_add(str,(uint8_t *)"T", (uint8_t)(str_len((uint8_t *)"T")));
+    298              }
+    299              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->extId >> 28)&0xF));
+    300              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->extId >> 24)&0xF));
+    301              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->extId >> 20)&0xF));
+    302              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->extId >> 16)&0xF));
+    303              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->extId >> 12)&0xF));
+    304              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->extId >> 8)&0xF));
+    305              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->extId >> 4)&0xF));
+    306              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)msg->extId&0xF);
+    307              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)(msg->DLC));
+    308              if(!msg->RTR)
+    309              {
+    310                for(i=0;i<msg->DLC;i++)
+    311                {
+    312                  str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->Data[i]>>4)&0xF));
+    313                  str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->Data[i])&0xF));
+    314                }
+    315              }
+    316              str[str_pointer++] = '\r';
+    317              return str_pointer;
+    318            }
+    319            else
+    320            {
+    321              if(msg->RTR == 1)
+    322              {
+    323                str_pointer = str_add(str,(uint8_t *)"r", (uint8_t)(str_len((uint8_t *)"r")));
+    324              }
+    325              else
+    326              {
+    327                str_add(str,(uint8_t *)"t", (uint8_t)(str_len((uint8_t *)"t")));
+    328              }
+    329              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->stdId >> 8)&0x7));
+    330              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->stdId >> 4)&0xF));
+    331              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)(msg->stdId&0xF));
+    332              str[str_pointer++] = halfbyte_to_hexascii((uint8_t)(msg->DLC));
+    333              if(!msg->RTR)
+    334              {
+    335                for(i=0;i<msg->DLC;i++)
+    336                {
+    337                  str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->Data[i]>>4)&0xF));
+    338                  str[str_pointer++] = halfbyte_to_hexascii((uint8_t)((msg->Data[i])&0xF));
+    339                }
+    340              }
+    341              str[str_pointer++] = '\r';
+    342              return str_pointer;
+    343            }
+    344            return 0;
+                   ^
+Warning[Pe111]: statement is unreachable
+    345          }
+    346          
+    347          
+    348          uint8_t CAN_DevStrToStruct(TypeDef_CAN_Msg *msg, uint8_t *str)
+    349          {
+    350            uint8_t i=0;
+    351            CAN_DevStructDeInit(msg);
+    352            switch(str[0])
+    353            {
+    354              case 't':
+    355                  msg->IDE = CAN_MSG_ID_STANDART;
+    356                  msg->stdId |= hexascii_to_halfbyte(str[3]);
+    357                  msg->stdId |= (hexascii_to_halfbyte(str[2])<<4)&0xF0;
+    358                  msg->stdId |= (hexascii_to_halfbyte(str[1])<<8)&0x700;
+    359                  msg->DLC = hexascii_to_halfbyte(str[4]);
+    360                  if(msg->DLC == 0)
+    361                  {
+    362                    if(str[5] == 'R')
+    363                    {
+    364                      msg->RTR = 1;
+    365                      return 1;
+    366                    }
+    367                  }
+    368                  for(i=0;i<msg->DLC;i++)
+    369                  {
+    370                    msg->Data[i] = (hexascii_to_halfbyte(str[i*2+5])<<4)&0xF0;
+    371                    msg->Data[i] |= (hexascii_to_halfbyte(str[i*2+6]));
+    372                  }
+    373                  return 1;
+    374              case 'T':
+    375                  msg->IDE = CAN_MSG_ID_EXTENDED;
+    376                  msg->extId |= (hexascii_to_halfbyte(str[8]))&0xF;
+    377                  msg->extId |= (hexascii_to_halfbyte(str[7])<<4)&0xF0;
+    378                  msg->extId |= (hexascii_to_halfbyte(str[6])<<8)&0xF00;
+    379                  msg->extId |= (hexascii_to_halfbyte(str[5])<<12)&0xF000;
+    380                  msg->extId |= (hexascii_to_halfbyte(str[4])<<16)&0xF0000;
+    381                  msg->extId |= (hexascii_to_halfbyte(str[3])<<20)&0xF00000;
+    382                  msg->extId |= (hexascii_to_halfbyte(str[2])<<24)&0xF000000;
+    383                  msg->extId |= (hexascii_to_halfbyte(str[1])<<28)&0x10000000;
+    384                  msg->DLC = hexascii_to_halfbyte(str[9]);
+    385                  if(msg->DLC == 0)
+    386                  {
+    387                    if(str[10] == 'R')
+    388                    {
+    389                      msg->RTR = 1;
+    390                      return 1;
+    391                    }
+    392                  }
+    393                  for(i=0;i<msg->DLC;i++)
+    394                  {
+    395                    msg->Data[i] = (hexascii_to_halfbyte(str[i*2+10])<<4)&0xF0;
+    396                    msg->Data[i] |= (hexascii_to_halfbyte(str[i*2+11]));
+    397                  }
+    398                  return 1;
+    399              /* FOR OLD VERSION OF LAWICEL */
+    400              case 'r':
+    401                  msg->IDE = CAN_MSG_ID_STANDART;
+    402                  msg->RTR = 1;
+    403                  msg->stdId |= hexascii_to_halfbyte(str[3]);
+    404                  msg->stdId |= (hexascii_to_halfbyte(str[2])<<4)&0xF0;
+    405                  msg->stdId |= (hexascii_to_halfbyte(str[1])<<8)&0x700;
+    406                  msg->DLC = hexascii_to_halfbyte(str[4]);
+    407                  return 1;
+    408              case 'R':
+    409                  msg->IDE = CAN_MSG_ID_EXTENDED;
+    410                  msg->RTR = 1;
+    411                  msg->extId |= (hexascii_to_halfbyte(str[8]))&0xF;
+    412                  msg->extId |= (hexascii_to_halfbyte(str[7])<<4)&0xF0;
+    413                  msg->extId |= (hexascii_to_halfbyte(str[6])<<8)&0xF00;
+    414                  msg->extId |= (hexascii_to_halfbyte(str[5])<<12)&0xF000;
+    415                  msg->extId |= (hexascii_to_halfbyte(str[4])<<16)&0xF0000;
+    416                  msg->extId |= (hexascii_to_halfbyte(str[3])<<20)&0xF00000;
+    417                  msg->extId |= (hexascii_to_halfbyte(str[2])<<24)&0xF000000;
+    418                  msg->extId |= (hexascii_to_halfbyte(str[1])<<28)&0x10000000;
+    419                  msg->DLC = hexascii_to_halfbyte(str[9]);
+    420                  return 1;
+    421              default:
+    422                  break;
+    423            }
+    424            return 0;
+    425          }
+    426          
+    427          
+    428          
+    429          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       4   CAN_DevEnterInitMode
+       4   CAN_DevInit
+       4   CAN_DevLeaveInitMode
+      16   CAN_DevReceiveMsg
+        16   -> CAN_DevStructDeInit
+       8   CAN_DevSetBaud
+         8   -> CAN_DevEnterInitMode
+         8   -> CAN_DevLeaveInitMode
+      16   CAN_DevSetCustomBaud
+        16   -> CAN_DevEnterInitMode
+        16   -> CAN_DevLeaveInitMode
+        16   -> hexascii_to_halfbyte
+      16   CAN_DevStrToStruct
+        16   -> CAN_DevStructDeInit
+        16   -> hexascii_to_halfbyte
+       4   CAN_DevStructDeInit
+      24   CAN_DevStructInit
+        24   -> CAN_DevStructDeInit
+      24   CAN_DevStructToStr
+        24   -> halfbyte_to_hexascii
+        24   -> str_add
+        24   -> str_empty
+        24   -> str_len
+       8   CAN_DevTransmitMsg
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable3
+       4  ??DataTable3_1
+       4  ??DataTable3_2
+       4  ??DataTable4
+       4  ??DataTable4_1
+       4  ??DataTable4_10
+       4  ??DataTable4_11
+       4  ??DataTable4_12
+       4  ??DataTable4_13
+       4  ??DataTable4_14
+       4  ??DataTable4_15
+       4  ??DataTable4_16
+       4  ??DataTable4_17
+       4  ??DataTable4_18
+       4  ??DataTable4_19
+       4  ??DataTable4_2
+       4  ??DataTable4_20
+       4  ??DataTable4_21
+       4  ??DataTable4_22
+       4  ??DataTable4_23
+       4  ??DataTable4_3
+       4  ??DataTable4_4
+       4  ??DataTable4_5
+       4  ??DataTable4_6
+       4  ??DataTable4_7
+       4  ??DataTable4_8
+       4  ??DataTable4_9
+       4  ??DataTable6
+       4  ??DataTable6_1
+       4  ??DataTable6_2
+       4  ??DataTable7
+       4  ??DataTable7_1
+       4  ??DataTable7_2
+       4  ??DataTable7_3
+       4  ??DataTable7_4
+       4  ??DataTable7_5
+       4  ??DataTable7_6
+       4  ??DataTable7_7
+       4  ??DataTable7_8
+       2  ?_0
+       2  ?_1
+       2  ?_2
+       2  ?_3
+      36  CAN_DevEnterInitMode
+     294  CAN_DevInit
+      24  CAN_DevLeaveInitMode
+     140  CAN_DevReceiveMsg
+     140  CAN_DevSetBaud
+     152  CAN_DevSetCustomBaud
+     742  CAN_DevStrToStruct
+      50  CAN_DevStructDeInit
+      58  CAN_DevStructInit
+     492  CAN_DevStructToStr
+     656  CAN_DevTransmitMsg
+       1  canListenGlobal
+       1  canStateGlobal
+      32  can_lawicel_buff
+      20  msgRx
+      20  msgTx
+
+ 
+    73 bytes in section .bss
+     1 byte  in section .data
+     8 bytes in section .rodata
+ 2 940 bytes in section .text
+ 
+ 2 940 bytes of CODE  memory
+     8 bytes of CONST memory
+    74 bytes of DATA  memory
+
+Errors: none
+Warnings: 1
