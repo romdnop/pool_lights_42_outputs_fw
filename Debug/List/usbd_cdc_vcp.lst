@@ -1,42 +1,40 @@
 ###############################################################################
 #
-# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       05/Jan/2019  18:15:29
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       10/Jun/2020  13:08:19
 # Copyright 1999-2016 IAR Systems AB.
 #
 #    Cpu mode     =  thumb
 #    Endian       =  little
 #    Source file  =  
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\usbd_cdc_vcp.c
 #    Command line =  
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c -D
-#        USE_FULL_ASSERT -lc
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\usbd_cdc_vcp.c -D
+#        USE_FULL_ASSERT -lc D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\List
+#        -o D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\Obj --no_cse
 #        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
 #        --no_scheduling --debug --endian=little --cpu=Cortex-M0
 #        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
 #        (x86)\IAR Systems\Embedded Workbench
 #        7.5\arm\INC\c\DLib_Config_Normal.h" -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\inc\ -I
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\ -I
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32F0xx_StdPeriph_Driver\inc\
+#        -I D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32_USB_Device_Driver\inc\
 #        -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32_USB_Device_Library\Core\inc\
 #        -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
-#        -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
-#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\CMSIS\inc\ -On
 #    Locale       =  Russian_Russia.1251
 #    List file    =  
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\usbd_cdc_vcp.lst
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\List\usbd_cdc_vcp.lst
 #    Object file  =  
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\usbd_cdc_vcp.o
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\Obj\usbd_cdc_vcp.o
 #
 ###############################################################################
 
-D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
+D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\usbd_cdc_vcp.c
       1          /**
       2            ******************************************************************************
       3            * @file    usbd_cdc_vcp.c
@@ -259,88 +257,29 @@ D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
     220              case 'v':
     221                VCP_DataTx((uint8_t *)"v1220\r",6);
     222                break ;
-    223              case 'O':   //interface open state
-    224                queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
-    225                canStateGlobal = CAN_STATE_OPEN;
-    226                STATUS_LED_ON();
-    227                BROADCAST_LED_ON();
-    228                VCP_DataTx((uint8_t *)"O\r",2);
-    229                break ;
-    230              case 'C':   //interface close state
-    231                //queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
-    232                canStateGlobal = CAN_STATE_CLOSE;
-    233                STATUS_LED_OFF();
-    234                BROADCAST_LED_OFF();
-    235                VCP_DataTx((uint8_t *)"C\r",2);
-    236                break ;
-    237              case 'N':		//серийный номер, добавим что нибуть свое , заполняя буфер и указывая количество данных
-    238                VCP_DataTx((uint8_t *)"N0001\r",6);
-    239                //num_bytes = sprintf((char*)UserTxBufferFS,"ast!\r");
-    240                break ;
-    241              /* Setting CAN baudrate section start */
-    242              case 'S':
-    243                CAN_DevSetBaud(Buf[1]);
-    244                VCP_DataTx((uint8_t *)"S\r",2);
-    245                break;
-    246              /* Setting CAN baudrate section end */
-    247              /* Setting user-defined bitrate section start */
-    248              case 's':
-    249                CAN_DevSetCustomBaud(Buf);
-    250                VCP_DataTx((uint8_t *)"s\r",2);
-    251                break;
-    252              /* Setting user-defined bitrate section end */
-    253              case 'T': //transmit extId messages
-    254                CAN_DevStrToStruct(&msgTx, Buf);
-    255                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-    256                VCP_DataTx((uint8_t *)"\r",1);
-    257                break;
-    258              case 't':   //transmit stdId messages
-    259                CAN_DevStrToStruct(&msgTx, Buf);
-    260                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-    261                VCP_DataTx((uint8_t *)"\r",1);
-    262                break;
-    263              case 'L':
-    264                queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
-    265                canStateGlobal = CAN_STATE_OPEN;
-    266                canListenGlobal = CAN_LISTEN_LISTENONLY;
-    267                STATUS_LED_ON();
-    268                BROADCAST_LED_OFF();
-    269                VCP_DataTx((uint8_t *)"L\r",2);
-    270                break;
-    271              /* FOR OLD VERSION OF LAWICEL */
-    272              case 'R':
-    273                CAN_DevStrToStruct(&msgTx, Buf);
-    274                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-    275                VCP_DataTx((uint8_t *)"R\r",2);
-    276                break;
-    277              case 'r':
-    278                CAN_DevStrToStruct(&msgTx, Buf);
-    279                queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-    280                VCP_DataTx((uint8_t *)"r\r",2);
-    281                break;
-    282              default:
-    283                VCP_DataTx((uint8_t *)"\r",1);
-    284                break;
-    285            }
-    286           
-    287            return USBD_OK;
-    288          }
-    289          
-    290          /**
-    291            * @brief  VCP_COMConfig
-    292            *         Configure the COM Port with default values or values received from host.
-    293            * @param  Conf: can be DEFAULT_CONFIG to set the default configuration or OTHER_CONFIG
-    294            *         to set a configuration received from the host.
-    295            * @retval None.
-    296            */
-    297          static uint16_t VCP_COMConfig(uint8_t Conf)
-    298          {
-    299          
-    300            return USBD_OK;
-    301          }
-    302          
-    303          
-    304          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+    223              default:
+    224                VCP_DataTx((uint8_t *)"\r",1);
+    225                break;
+    226            }
+    227           
+    228            return USBD_OK;
+    229          }
+    230          
+    231          /**
+    232            * @brief  VCP_COMConfig
+    233            *         Configure the COM Port with default values or values received from host.
+    234            * @param  Conf: can be DEFAULT_CONFIG to set the default configuration or OTHER_CONFIG
+    235            *         to set a configuration received from the host.
+    236            * @retval None.
+    237            */
+    238          static uint16_t VCP_COMConfig(uint8_t Conf)
+    239          {
+    240          
+    241            return USBD_OK;
+    242          }
+    243          
+    244          
+    245          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
 
    Maximum stack usage in bytes:
 
@@ -350,12 +289,7 @@ D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
       16   VCP_Ctrl
         16   -> VCP_COMConfig
       16   VCP_DataRx
-        16   -> CAN_DevSetBaud
-        16   -> CAN_DevSetCustomBaud
-        16   -> CAN_DevStrToStruct
         16   -> VCP_DataTx
-        16   -> queue_init
-        16   -> queue_push
       12   VCP_DataTx
        0   VCP_DeInit
        0   VCP_Init
@@ -367,39 +301,17 @@ D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
    -----  --------------
        4  ??DataTable2
        4  ??DataTable2_1
-       4  ??DataTable2_10
-       4  ??DataTable2_11
-       4  ??DataTable2_12
-       4  ??DataTable2_13
-       4  ??DataTable2_14
-       4  ??DataTable2_15
-       4  ??DataTable2_16
-       4  ??DataTable2_17
-       4  ??DataTable2_18
-       4  ??DataTable2_19
        4  ??DataTable2_2
        4  ??DataTable2_3
        4  ??DataTable2_4
        4  ??DataTable2_5
-       4  ??DataTable2_6
-       4  ??DataTable2_7
-       4  ??DataTable2_8
-       4  ??DataTable2_9
        8  ?_0
        8  ?_1
-       4  ?_10
-       4  ?_2
-       4  ?_3
-       8  ?_4
-       4  ?_5
-       4  ?_6
-       2  ?_7
-       4  ?_8
-       4  ?_9
+       2  ?_2
        4  USB_Send
        6  VCP_COMConfig
      166  VCP_Ctrl
-     388  VCP_DataRx
+      50  VCP_DataRx
       54  VCP_DataTx
        4  VCP_DeInit
        4  VCP_Init
@@ -408,11 +320,11 @@ D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\usbd_cdc_vcp.c
 
  
   32 bytes in section .data
-  54 bytes in section .rodata
- 702 bytes in section .text
+  18 bytes in section .rodata
+ 308 bytes in section .text
  
- 702 bytes of CODE  memory
-  54 bytes of CONST memory
+ 308 bytes of CODE  memory
+  18 bytes of CONST memory
   32 bytes of DATA  memory
 
 Errors: none

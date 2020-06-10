@@ -220,65 +220,6 @@ static uint16_t VCP_DataRx (uint8_t* Buf, uint32_t Len)
     case 'v':
       VCP_DataTx((uint8_t *)"v1220\r",6);
       break ;
-    case 'O':   //interface open state
-      queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
-      canStateGlobal = CAN_STATE_OPEN;
-      STATUS_LED_ON();
-      BROADCAST_LED_ON();
-      VCP_DataTx((uint8_t *)"O\r",2);
-      break ;
-    case 'C':   //interface close state
-      //queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
-      canStateGlobal = CAN_STATE_CLOSE;
-      STATUS_LED_OFF();
-      BROADCAST_LED_OFF();
-      VCP_DataTx((uint8_t *)"C\r",2);
-      break ;
-    case 'N':		//серийный номер, добавим что нибуть свое , заполняя буфер и указывая количество данных
-      VCP_DataTx((uint8_t *)"N0001\r",6);
-      //num_bytes = sprintf((char*)UserTxBufferFS,"ast!\r");
-      break ;
-    /* Setting CAN baudrate section start */
-    case 'S':
-      CAN_DevSetBaud(Buf[1]);
-      VCP_DataTx((uint8_t *)"S\r",2);
-      break;
-    /* Setting CAN baudrate section end */
-    /* Setting user-defined bitrate section start */
-    case 's':
-      CAN_DevSetCustomBaud(Buf);
-      VCP_DataTx((uint8_t *)"s\r",2);
-      break;
-    /* Setting user-defined bitrate section end */
-    case 'T': //transmit extId messages
-      CAN_DevStrToStruct(&msgTx, Buf);
-      queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-      VCP_DataTx((uint8_t *)"\r",1);
-      break;
-    case 't':   //transmit stdId messages
-      CAN_DevStrToStruct(&msgTx, Buf);
-      queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-      VCP_DataTx((uint8_t *)"\r",1);
-      break;
-    case 'L':
-      queue_init(&queue,  (TypeDef_CAN_Msg *)&can_messages);
-      canStateGlobal = CAN_STATE_OPEN;
-      canListenGlobal = CAN_LISTEN_LISTENONLY;
-      STATUS_LED_ON();
-      BROADCAST_LED_OFF();
-      VCP_DataTx((uint8_t *)"L\r",2);
-      break;
-    /* FOR OLD VERSION OF LAWICEL */
-    case 'R':
-      CAN_DevStrToStruct(&msgTx, Buf);
-      queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-      VCP_DataTx((uint8_t *)"R\r",2);
-      break;
-    case 'r':
-      CAN_DevStrToStruct(&msgTx, Buf);
-      queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-      VCP_DataTx((uint8_t *)"r\r",2);
-      break;
     default:
       VCP_DataTx((uint8_t *)"\r",1);
       break;

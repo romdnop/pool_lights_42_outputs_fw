@@ -25,7 +25,7 @@ if not "%~1" == "" goto debugFile
 
 @echo on 
 
-"C:\Program Files (x86)\IAR Systems\Embedded Workbench 7.5\common\bin\cspybat" -f "D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\settings\can_hacker.Debug.general.xcl" --backend -f "D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\settings\can_hacker.Debug.driver.xcl" 
+"C:\Program Files (x86)\IAR Systems\Embedded Workbench 7.5\common\bin\cspybat" -f "D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\settings\can_hacker.Debug.general.xcl" --backend -f "D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\settings\can_hacker.Debug.driver.xcl" 
 
 @echo off 
 goto end 
@@ -34,7 +34,7 @@ goto end
 
 @echo on 
 
-"C:\Program Files (x86)\IAR Systems\Embedded Workbench 7.5\common\bin\cspybat" -f "D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\settings\can_hacker.Debug.general.xcl" "--debug_file=%~1" --backend -f "D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\settings\can_hacker.Debug.driver.xcl" 
+"C:\Program Files (x86)\IAR Systems\Embedded Workbench 7.5\common\bin\cspybat" -f "D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\settings\can_hacker.Debug.general.xcl" "--debug_file=%~1" --backend -f "D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\settings\can_hacker.Debug.driver.xcl" 
 
 @echo off 
 :end

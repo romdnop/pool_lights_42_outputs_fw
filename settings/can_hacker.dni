@@ -65,7 +65,7 @@ ShowTiming=1
 [Disassemble mode]
 mode=0
 [Breakpoints2]
-Bp0=_ 1 "EMUL_CODE" "{$PROJ_DIR$\User\src\can.c}.134.3" 0 0 1 "" 0 "" 0
+Bp0=_ 1 "EMUL_CODE" "{$PROJ_DIR$\User\src\can.c}.140.1" 0 0 1 "" 0 "" 0
 Count=1
 [Aliases]
 Count=0

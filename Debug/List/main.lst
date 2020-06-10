@@ -1,40 +1,37 @@
 ###############################################################################
 #
-# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       05/Jan/2019  17:15:28
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       10/Jun/2020  13:08:18
 # Copyright 1999-2016 IAR Systems AB.
 #
 #    Cpu mode     =  thumb
 #    Endian       =  little
-#    Source file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\main.c
+#    Source file  =  D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
 #    Command line =  
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\main.c -D
-#        USE_FULL_ASSERT -lc
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List -o
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj --no_cse
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c -D
+#        USE_FULL_ASSERT -lc D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\List
+#        -o D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\Obj --no_cse
 #        --no_unroll --no_inline --no_code_motion --no_tbaa --no_clustering
 #        --no_scheduling --debug --endian=little --cpu=Cortex-M0
 #        --no_path_in_file_macros -e --fpu=None --dlib_config "C:\Program Files
 #        (x86)\IAR Systems\Embedded Workbench
 #        7.5\arm\INC\c\DLib_Config_Normal.h" -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\inc\ -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\ -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32F0xx_StdPeriph_Driver\inc\
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\inc\ -I
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\ -I
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32F0xx_StdPeriph_Driver\inc\
+#        -I D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32_USB_Device_Driver\inc\
 #        -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Driver\inc\
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32_USB_Device_Library\Core\inc\
 #        -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Core\inc\
-#        -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\STM32_USB_Device_Library\Class\cdc\inc\
-#        -I D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\src\ -I
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\CMSIS\inc\ -On
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\STM32_USB_Device_Library\Class\cdc\inc\
+#        -I D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\CMSIS\src\ -I
+#        D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\CMSIS\inc\ -On
 #    Locale       =  Russian_Russia.1251
-#    List file    =  
-#        D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\List\main.lst
-#    Object file  =  D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\Debug\Obj\main.o
+#    List file    =  D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\List\main.lst
+#    Object file  =  D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\Debug\Obj\main.o
 #
 ###############################################################################
 
-D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\main.c
+D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
       1          #include "main.h"
       2          #include "can.h"
       3          #include "timer.h"
@@ -53,206 +50,277 @@ D:\MCU_PROJ\STM32\CAN_STM32F072_CANHACKER\User\src\main.c
      16          /* Private variables ---------------------------------------------------------*/
      17          USB_CORE_HANDLE  USB_Device_dev;
      18          
-     19          
-     20          uint8_t data_buf[8] = {0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88};
-     21          uint8_t i = 0;
-     22          uint8_t blinkRx = 0;
-     23          uint8_t blinkTx = 0;
+     19          uint8_t RData = 0;
+     20          volatile uint16_t OverflowCount = 0;
+     21          void LED_Init(void);
+     22          void Watchdog_init(void);
+     23          void Watchdog_reset(void);
      24          
      25          void main()
      26          {
-     27            SystemInit();
+     27            //SystemInit();
      28            
-     29            
-     30            
-     31            USBD_Init(&USB_Device_dev,
-     32                    &USR_desc, 
-     33                    &USBD_CDC_cb, 
-     34                   &USR_cb);
-     35          
-     36            GPIO_Setup();
-     37            CAN_DevInit();
-     38            //CAN_DevStructDeInit(&msgTx);
-     39            //CAN_DevStructInit(&msgTx,(uint8_t *)&data_buf,CAN_ID,8);
-     40            TimerInit();
-     41            TIMER_START();
-     42            while(!TimerCheckOvf());
-     43            __enable_irq();
-     44            STATUS_LED_OFF();
-     45            BROADCAST_LED_OFF();
-     46            while(1)
-     47            {
-     48              if(canStateGlobal == CAN_STATE_OPEN)
-     49              {
-     50                /* RECEIVE SECTION START */
-     51                if((CAN->RF0R & CAN_RF0R_FMP0))
-     52                {
-     53                    CAN_DevReceiveMsg(&msgRx);
-     54                    CAN_DevStructToStr(&msgRx, (uint8_t *)&can_lawicel_buff);
-     55                    USB_Send((uint8_t *)&can_lawicel_buff, (uint32_t)str_len((uint8_t *)&can_lawicel_buff));
-     56                    if(!IS_TIMER_START)
-     57                    {
-     58                      blinkRx = 1;
-     59                    }
-     60                }
-     61                /* RECEIVE SECTION END */
-     62                /* TRANSMIT SECTION START */
-     63                if(queue.msgPointer > 0)
-     64                {
-     65                  msgTx = queue_pop(&queue);
-     66                  if(canListenGlobal != CAN_LISTEN_LISTENONLY)
-     67                  {
-     68                    if(!CAN_DevTransmitMsg(&msgTx))
-     69                    {
-     70                      queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-     71                    }
-     72                    if(!IS_TIMER_START)
-     73                    {
-     74                      blinkTx = 1;
-     75                    }
-     76                  }
-     77                  else
-     78                  {
-     79                    queue_push(&queue, (TypeDef_CAN_Msg *)&msgTx);
-     80                  }
-     81                }
-     82                /* TRANSMIT SECTION END */
-     83                /* BLINK Proceed section start */
-     84                if(blinkRx || blinkTx)
-     85                {
-     86                  if(blinkRx)
-     87                  {
-     88                    blinkRx = 0;
-     89                    STATUS_LED_OFF();
-     90                  }
-     91                  if(blinkTx)
-     92                  {
-     93                    blinkTx = 0;
-     94                    BROADCAST_LED_OFF();
-     95                  }
-     96                  TIMER_RESET_OVF();
-     97                  TIMER_RELOAD();
-     98                  TIMER_START();
-     99                }
-    100                if(IS_TIMER_OVF)
-    101                {
-    102                  TIMER_STOP();
-    103                  TIMER_RESET_OVF();
-    104                  STATUS_LED_ON();
-    105                  if(canListenGlobal != CAN_LISTEN_LISTENONLY)
-    106                  {
-    107                    BROADCAST_LED_ON();
-    108                  }
-    109                }
-    110                /* BLINK Proceed section end */
-    111              }
-    112            }
-    113          }
-    114          
-    115          
-    116          void GPIO_Setup(void)
-    117          {
-    118            RCC->AHBENR |= LED_RCC;
-    119            
-    120          #ifdef USB_Z69_CASE 
-    121            LED1_PORT->MODER &= ~(GPIO_MODER_MODER6|GPIO_MODER_MODER7);
-    122            LED1_PORT->MODER |= (GPIO_MODER_MODER6_0|GPIO_MODER_MODER7_0);
-    123            LED1_PORT->ODR &= ~(LED1_PIN|LED2_PIN);
-    124          #endif
-    125            
-    126          #ifdef USB_TYPE_A 
-    127            LED1_PORT->MODER &= ~(GPIO_MODER_MODER2|GPIO_MODER_MODER3);
-    128            LED1_PORT->MODER |= (GPIO_MODER_MODER2_0|GPIO_MODER_MODER3_0);
-    129            LED1_PORT->ODR &= ~(LED1_PIN|LED2_PIN);
-    130          #endif
-    131          }
-    132          
-    133          
-    134          #ifdef USE_FULL_ASSERT
-    135          /**
-    136            * @brief  assert_failed
-    137            *         Reports the name of the source file and the source line number
-    138            *         where the assert_param error has occurred.
-    139            * @param  File: pointer to the source file name
-    140            * @param  Line: assert_param error line source number
-    141            * @retval None
-    142            */
-    143          void assert_failed(uint8_t* file, uint32_t line)
-    144          {
-    145            /* User can add his own implementation to report the file name and line number,
-    146            ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
-    147            
-    148            /* Infinite loop */
-    149            while (1)
-    150            {}
+     29            USBD_Init(&USB_Device_dev,
+     30                    &USR_desc, 
+     31                    &USBD_CDC_cb, 
+     32                   &USR_cb);
+     33          
+     34            uint8_t Relay = 0, RelayState = 0;
+     35            //SystemInit();
+     36            UART_init();
+     37            Relays_init();
+     38            Relays_AllOff();
+     39            Timer_init();
+     40            __enable_irq();
+     41            //Watchdog_init();
+     42            UART_SendByte(220);
+     43            //GPIO_Setup();
+     44            /*
+     45            
+     46            CAN_DevInit();
+     47            //CAN_DevStructDeInit(&msgTx);
+     48            //CAN_DevStructInit(&msgTx,(uint8_t *)&data_buf,CAN_ID,8);
+     49            TimerInit();
+     50            TIMER_START();
+     51            while(!TimerCheckOvf());
+     52            __enable_irq();
+     53            STATUS_LED_OFF();
+     54            BROADCAST_LED_OFF();
+     55            */
+     56            while(1)
+     57            {
+     58              //Watchdog_reset();
+     59              if(USART1->ISR & USART_ISR_RXNE)
+     60              {
+     61                USART1->ISR &=~ USART_ISR_RXNE;
+     62                RData = USART1->RDR;
+     63                Relay = Relay_CmdByteToRelayNum((uint8_t)RData);
+     64                RelayState = Relay_CmdByteToRelayState((uint8_t)RData);
+     65                if(RData == 220)
+     66                {
+     67                  //Reset timer count
+     68                  OverflowCount=0;
+     69                }
+     70                else if((RData >= 100) && (Relay > RELAYS_MAX_AVAILABLE))
+     71                {
+     72                  UART_SendByte((uint8_t)255);
+     73                }
+     74                else if(RData == 10)
+     75                {
+     76                  #ifndef RELAY_INVERSE
+     77                    Relays_AllOff();
+     78                  #endif
+     79                  Relays_AllOn();
+     80                }
+     81                else if(RData == 11)
+     82                {
+     83                  #ifndef RELAY_INVERSE
+     84                    Relays_AllOn();
+     85                  #endif
+     86                  Relays_AllOff();
+     87                }
+     88                else
+     89                {
+     90                  //Example RData [112] - RL7
+     91                  //112 - 100 = 12
+     92                  //12/2 = 6
+     93                  //6+1 = 7
+     94                  //Relay = ((RData - 100)>>1) + 1;
+     95                  Relay = Relay_CmdByteToRelayNum((uint8_t)RData);
+     96                  // Example Rdata [112] - enable RL7
+     97                  //112-100 = 12
+     98                  //7-1 = 6
+     99                  //6 << 1 = 12
+    100                  //12 - 12 = 0
+    101                  //RelayState = (((RData - 100) - ((Relay-1) << 1)));
+    102                  RelayState = Relay_CmdByteToRelayState((uint8_t)RData);
+    103                  #ifndef RELAY_INVERSE
+    104                    RelayState ^= 1;
+    105                  #endif
+    106                  Relays_SetRelayState(Relay, RelayState);
+    107                }
+    108                UART_SendByte(RData);
+    109              }
+    110              if(OverflowCount > 180) //~3min (old=2) 1count = 1s
+    111              {
+    112                Relays_AllOff();
+    113                OverflowCount = 0;
+    114              }
+    115            }
+    116          }
+    117          
+    118          
+    119          void GPIO_Setup(void)
+    120          {
+    121            RCC->AHBENR |= LED_RCC;
+    122            
+    123            LED1_PORT->MODER &= ~(GPIO_MODER_MODER13);
+    124            LED1_PORT->MODER |= (GPIO_MODER_MODER13_0);
+    125            LED1_PORT->ODR &= ~(LED1_PIN);
+    126          
+    127          }
+    128          
+    129          
+    130          //clock config
+    131          void HSE_start(void)
+    132          {
+    133            RCC->CR |= (RCC_CR_CSSON|RCC_CR_HSEBYP|RCC_CR_HSEON);
+    134            while(~(RCC->CIR & RCC_CIR_HSERDYF)); //wait for HSE
+    135            
+    136            RCC->CIR |= RCC_CIR_HSERDYC;       //clear HSE ready flag
+    137            RCC->CFGR &= ~RCC_CFGR_SW;
+    138            RCC->CFGR |= RCC_CFGR_SW_0;
+    139          }
+    140          
+    141          void Watchdog_init(void)
+    142          {
+    143            IWDG->KR = (uint16_t)0xCCCC;
+    144            //(uint16_t)0x5555
+    145            IWDG->KR = IWDG_KR_KEY;
+    146            IWDG->PR = IWDG_PR_PR;//set prescaler = 7
+    147            IWDG->RLR = (uint32_t)0x00000FFF;
+    148            while(IWDG->SR);
+    149            
+    150            IWDG->KR = (uint32_t)0x0000AAAA;
     151          }
-    152          #endif
-    153          
+    152          
+    153          void Watchdog_reset(void)
+    154          {
+    155            IWDG->KR = (uint32_t)0x0000AAAA;
+    156          }
+    157          
+    158          void LED_Init(void)
+    159          {
+    160            GPIOB->MODER &= ~(GPIO_MODER_MODER3);
+    161            GPIOB->MODER |= (GPIO_MODER_MODER3_0);
+    162            GPIOB->OTYPER &= ~(GPIO_OTYPER_OT_3);
+    163            GPIOB->OSPEEDR &= ~(GPIO_OSPEEDR_OSPEEDR3);
+    164            GPIOB->PUPDR &= ~(GPIO_PUPDR_PUPDR3);
+    165            GPIOB->PUPDR |= (GPIO_PUPDR_PUPDR3_1);
+    166            GPIOB->ODR |= GPIO_ODR_3;
+    167          }
+    168          
+    169          
+    170          //each 10 sec, see Timer_init() in "timer.c"
+    171          void TIM16_IRQHandler(void)
+    172          {
+    173            if(TIM16->SR & TIM_SR_UIF)
+    174            {
+    175              TIM16->SR &= ~TIM_SR_UIF;
+    176              STATUS_LED_TOGGLE();
+    177              OverflowCount++;
+    178            }
+    179          }
+    180          
+    181          
+    182          void USART1_IRQHandler(void)
+    183          {
+    184            if(USART1->ISR & USART_ISR_RXNE)
+    185            {
+    186              USART1->ISR &=~ USART_ISR_RXNE;
+    187            }
+    188          }
+    189          
+    190          
+    191          #ifdef USE_FULL_ASSERT
+    192          /**
+    193            * @brief  assert_failed
+    194            *         Reports the name of the source file and the source line number
+    195            *         where the assert_param error has occurred.
+    196            * @param  File: pointer to the source file name
+    197            * @param  Line: assert_param error line source number
+    198            * @retval None
+    199            */
+    200          void assert_failed(uint8_t* file, uint32_t line)
+    201          {
+    202            /* User can add his own implementation to report the file name and line number,
+    203            ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+    204            
+    205            /* Infinite loop */
+    206            while (1)
+    207            {}
+    208          }
+    209          #endif
+    210          
 
    Maximum stack usage in bytes:
 
    .cstack Function
    ------- --------
        0   GPIO_Setup
+       4   HSE_start
+       0   LED_Init
+       4   TIM16_IRQHandler
+       4   USART1_IRQHandler
+       4   Watchdog_init
+       0   Watchdog_reset
        4   assert_failed
-      24   main
-        24   -- Indirect call
-        24   -> CAN_DevInit
-        24   -> CAN_DevReceiveMsg
-        24   -> CAN_DevStructToStr
-        24   -> CAN_DevTransmitMsg
-        24   -> GPIO_Setup
-        24   -> SystemInit
-        24   -> TimerCheckOvf
-        24   -> TimerInit
-        24   -> USBD_Init
-        24   -> __aeabi_memcpy4
-        24   -> queue_pop
-        24   -> queue_push
-        24   -> str_len
+      16   main
+        16   -> Relay_CmdByteToRelayNum
+        16   -> Relay_CmdByteToRelayState
+        16   -> Relays_AllOff
+        16   -> Relays_AllOn
+        16   -> Relays_SetRelayState
+        16   -> Relays_init
+        16   -> Timer_init
+        16   -> UART_SendByte
+        16   -> UART_init
+        16   -> USBD_Init
 
 
    Section sizes:
 
    Bytes  Function/Label
    -----  --------------
-       4  ??DataTable1
-       4  ??DataTable1_1
-       4  ??DataTable1_10
-       4  ??DataTable1_11
-       4  ??DataTable1_12
-       4  ??DataTable1_13
-       4  ??DataTable1_14
-       4  ??DataTable1_15
-       4  ??DataTable1_16
-       4  ??DataTable1_17
-       4  ??DataTable1_18
-       4  ??DataTable1_19
-       4  ??DataTable1_2
-       4  ??DataTable1_20
-       4  ??DataTable1_3
-       4  ??DataTable1_4
-       4  ??DataTable1_5
-       4  ??DataTable1_6
-       4  ??DataTable1_7
-       4  ??DataTable1_8
-       4  ??DataTable1_9
-      60  GPIO_Setup
+       4  ??DataTable7
+       4  ??DataTable7_1
+       4  ??DataTable7_10
+       4  ??DataTable7_11
+       4  ??DataTable7_12
+       4  ??DataTable7_13
+       4  ??DataTable7_14
+       4  ??DataTable7_15
+       4  ??DataTable7_16
+       4  ??DataTable7_17
+       4  ??DataTable7_18
+       4  ??DataTable7_19
+       4  ??DataTable7_2
+       4  ??DataTable7_20
+       4  ??DataTable7_21
+       4  ??DataTable7_22
+       4  ??DataTable7_23
+       4  ??DataTable7_24
+       4  ??DataTable7_25
+       4  ??DataTable7_26
+       4  ??DataTable7_27
+       4  ??DataTable7_28
+       4  ??DataTable7_29
+       4  ??DataTable7_3
+       4  ??DataTable7_4
+       4  ??DataTable7_5
+       4  ??DataTable7_6
+       4  ??DataTable7_7
+       4  ??DataTable7_8
+       4  ??DataTable7_9
+      62  GPIO_Setup
+      22  HSE_start
+      86  LED_Init
+       2  OverflowCount
+       1  RData
+      48  TIM16_IRQHandler
+      24  USART1_IRQHandler
      360  USB_Device_dev
+      42  Watchdog_init
+       8  Watchdog_reset
        4  assert_failed
-       1  blinkRx
-       1  blinkTx
-       8  data_buf
-       1  i
-     408  main
+     230  main
 
  
  363 bytes in section .bss
-   8 bytes in section .data
- 556 bytes in section .text
+ 646 bytes in section .text
  
- 556 bytes of CODE memory
- 371 bytes of DATA memory
+ 646 bytes of CODE memory
+ 363 bytes of DATA memory
 
 Errors: none
 Warnings: none

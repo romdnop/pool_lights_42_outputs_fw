@@ -1,42 +1,36 @@
 #include "timer.h"
 
-
-void TimerInit(void)
+void Timer_init(void)
 {
-  //main clock is 48MHz
-  RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
-  //timer period 1s
-  //prescaler 2^16
-  //cnt == 732
-  //1s - 187500 ticks
-  TIM2->PSC = 256;
-  TIM2->ARR = 18750; //50ms
-  TIM2->CR1 = TIM_CR1_ARPE;
-  TIMER_RESET_OVF();
+  //Инициализация таймера на прерывание по переполнению
+  RCC->APB2ENR |= RCC_APB2ENR_TIM16EN;
   
-  //set timer irq
-  //TIM2->DIER |= TIM_DIER_UIE;
-  //NVIC_EnableIRQ(TIM2_IRQn);
-  //NVIC_SetPriority(TIM2_IRQn, 2);
+  
+  //TIM16->PSC = 0x7D00; //0d32000 for 1kHz
+  TIM16->PSC = 0xBB80; //0d48000 for 1kHz
+  //TIM16->ARR = 0x2710;  //each second 0d10000
+  TIM16->ARR = 0x3e8 - 1;  //each second 0d1000
+  TIM16->CNT = 0;
+
+  TIM16->DIER |= TIM_DIER_UIE;  
+  TIM16->CR1 |= TIM_CR1_CEN;
+  
+  NVIC_EnableIRQ(TIM16_IRQn);
+  NVIC_SetPriority(TIM16_IRQn,0);
 }
 
 
-void TimerReload(void)
+void Timer_EnableOutput(void)
 {
-  TIM2->CNT=0;
-  TIMER_RESET_OVF();
+  RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+  
+  GPIOA->MODER &= ~GPIO_MODER_MODER6;
+  GPIOA->MODER |= GPIO_MODER_MODER6_0;
+  
+  GPIOA->OTYPER &= ~GPIO_OTYPER_OT_6;
+  GPIOA->OSPEEDR |= GPIO_OSPEEDR_OSPEEDR6;
+  GPIOA->PUPDR |= GPIO_PUPDR_PUPDR6_1;
+  
+  
 }
-
-
-uint8_t TimerCheckOvf(void)
-{
-  if(IS_TIMER_OVF)
-  {
-    TIMER_RESET_OVF();
-    return 1;
-  }
-  return 0;
-}
-
-
 
