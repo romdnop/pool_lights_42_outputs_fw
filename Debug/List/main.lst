@@ -1,6 +1,6 @@
 ###############################################################################
 #
-# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       10/Jun/2020  13:08:18
+# IAR ANSI C/C++ Compiler V7.80.3.12102/W32 for ARM       11/Jun/2020  13:24:50
 # Copyright 1999-2016 IAR Systems AB.
 #
 #    Cpu mode     =  thumb
@@ -74,7 +74,7 @@ D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
      40            __enable_irq();
      41            //Watchdog_init();
      42            UART_SendByte(220);
-     43            //GPIO_Setup();
+     43            GPIO_Setup();
      44            /*
      45            
      46            CAN_DevInit();
@@ -154,94 +154,111 @@ D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
     120          {
     121            RCC->AHBENR |= LED_RCC;
     122            
-    123            LED1_PORT->MODER &= ~(GPIO_MODER_MODER13);
-    124            LED1_PORT->MODER |= (GPIO_MODER_MODER13_0);
-    125            LED1_PORT->ODR &= ~(LED1_PIN);
-    126          
-    127          }
-    128          
-    129          
-    130          //clock config
-    131          void HSE_start(void)
-    132          {
-    133            RCC->CR |= (RCC_CR_CSSON|RCC_CR_HSEBYP|RCC_CR_HSEON);
-    134            while(~(RCC->CIR & RCC_CIR_HSERDYF)); //wait for HSE
-    135            
-    136            RCC->CIR |= RCC_CIR_HSERDYC;       //clear HSE ready flag
-    137            RCC->CFGR &= ~RCC_CFGR_SW;
-    138            RCC->CFGR |= RCC_CFGR_SW_0;
-    139          }
-    140          
-    141          void Watchdog_init(void)
-    142          {
-    143            IWDG->KR = (uint16_t)0xCCCC;
-    144            //(uint16_t)0x5555
-    145            IWDG->KR = IWDG_KR_KEY;
-    146            IWDG->PR = IWDG_PR_PR;//set prescaler = 7
-    147            IWDG->RLR = (uint32_t)0x00000FFF;
-    148            while(IWDG->SR);
-    149            
-    150            IWDG->KR = (uint32_t)0x0000AAAA;
-    151          }
-    152          
-    153          void Watchdog_reset(void)
-    154          {
-    155            IWDG->KR = (uint32_t)0x0000AAAA;
-    156          }
-    157          
-    158          void LED_Init(void)
-    159          {
-    160            GPIOB->MODER &= ~(GPIO_MODER_MODER3);
-    161            GPIOB->MODER |= (GPIO_MODER_MODER3_0);
-    162            GPIOB->OTYPER &= ~(GPIO_OTYPER_OT_3);
-    163            GPIOB->OSPEEDR &= ~(GPIO_OSPEEDR_OSPEEDR3);
-    164            GPIOB->PUPDR &= ~(GPIO_PUPDR_PUPDR3);
-    165            GPIOB->PUPDR |= (GPIO_PUPDR_PUPDR3_1);
-    166            GPIOB->ODR |= GPIO_ODR_3;
+    123            //LED1_PORT->MODER &= ~(GPIO_MODER_MODER13);
+    124            //LED1_PORT->MODER |= (GPIO_MODER_MODER13_0);
+    125            //LED1_PORT->ODR &= ~(LED1_PIN);
+    126            
+    127            
+    128            //PA13 LED and SWC
+    129            GPIOA->AFR[1] &= ~(0x00 << ((13-8)*4));       //PA13 disable SWD
+    130            
+    131            RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+    132            
+    133            GPIOA->MODER &= ~(GPIO_MODER_MODER13);
+    134            GPIOA->MODER |= (GPIO_MODER_MODER13_0);
+    135          
+    136            GPIOA->OTYPER &=~ (GPIO_OTYPER_OT_13);
+    137            
+    138            GPIOA->OSPEEDR &= ~(GPIO_OSPEEDR_OSPEEDR13);
+    139            GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR13);
+    140            GPIOA->PUPDR |= ( GPIO_PUPDR_PUPDR13_1);
+    141          
+    142            GPIOA->ODR &= ~GPIO_ODR_13;
+    143          }
+    144          
+    145          
+    146          //clock config
+    147          void HSE_start(void)
+    148          {
+    149            RCC->CR |= (RCC_CR_CSSON|RCC_CR_HSEBYP|RCC_CR_HSEON);
+    150            while(~(RCC->CIR & RCC_CIR_HSERDYF)); //wait for HSE
+    151            
+    152            RCC->CIR |= RCC_CIR_HSERDYC;       //clear HSE ready flag
+    153            RCC->CFGR &= ~RCC_CFGR_SW;
+    154            RCC->CFGR |= RCC_CFGR_SW_0;
+    155          }
+    156          
+    157          void Watchdog_init(void)
+    158          {
+    159            IWDG->KR = (uint16_t)0xCCCC;
+    160            //(uint16_t)0x5555
+    161            IWDG->KR = IWDG_KR_KEY;
+    162            IWDG->PR = IWDG_PR_PR;//set prescaler = 7
+    163            IWDG->RLR = (uint32_t)0x00000FFF;
+    164            while(IWDG->SR);
+    165            
+    166            IWDG->KR = (uint32_t)0x0000AAAA;
     167          }
     168          
-    169          
-    170          //each 10 sec, see Timer_init() in "timer.c"
-    171          void TIM16_IRQHandler(void)
-    172          {
-    173            if(TIM16->SR & TIM_SR_UIF)
-    174            {
-    175              TIM16->SR &= ~TIM_SR_UIF;
-    176              STATUS_LED_TOGGLE();
-    177              OverflowCount++;
-    178            }
-    179          }
-    180          
-    181          
-    182          void USART1_IRQHandler(void)
-    183          {
-    184            if(USART1->ISR & USART_ISR_RXNE)
-    185            {
-    186              USART1->ISR &=~ USART_ISR_RXNE;
-    187            }
-    188          }
-    189          
-    190          
-    191          #ifdef USE_FULL_ASSERT
-    192          /**
-    193            * @brief  assert_failed
-    194            *         Reports the name of the source file and the source line number
-    195            *         where the assert_param error has occurred.
-    196            * @param  File: pointer to the source file name
-    197            * @param  Line: assert_param error line source number
-    198            * @retval None
-    199            */
-    200          void assert_failed(uint8_t* file, uint32_t line)
-    201          {
-    202            /* User can add his own implementation to report the file name and line number,
-    203            ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
-    204            
-    205            /* Infinite loop */
-    206            while (1)
-    207            {}
-    208          }
-    209          #endif
-    210          
+    169          void Watchdog_reset(void)
+    170          {
+    171            IWDG->KR = (uint32_t)0x0000AAAA;
+    172          }
+    173          
+    174          void LED_Init(void)
+    175          {
+    176            GPIOB->MODER &= ~(GPIO_MODER_MODER3);
+    177            GPIOB->MODER |= (GPIO_MODER_MODER3_0);
+    178            GPIOB->OTYPER &= ~(GPIO_OTYPER_OT_3);
+    179            GPIOB->OSPEEDR &= ~(GPIO_OSPEEDR_OSPEEDR3);
+    180            GPIOB->PUPDR &= ~(GPIO_PUPDR_PUPDR3);
+    181            GPIOB->PUPDR |= (GPIO_PUPDR_PUPDR3_1);
+    182            GPIOB->ODR |= GPIO_ODR_3;
+    183          }
+    184          
+    185          
+    186          //each 10 sec, see Timer_init() in "timer.c"
+    187          void TIM16_IRQHandler(void)
+    188          {
+    189            if(TIM16->SR & TIM_SR_UIF)
+    190            {
+    191              TIM16->SR &= ~TIM_SR_UIF;
+    192              //STATUS_LED_TOGGLE();
+    193              GPIOA->ODR ^= GPIO_ODR_13; //status led
+    194              OverflowCount++;
+    195            }
+    196          }
+    197          
+    198          
+    199          void USART1_IRQHandler(void)
+    200          {
+    201            if(USART1->ISR & USART_ISR_RXNE)
+    202            {
+    203              USART1->ISR &=~ USART_ISR_RXNE;
+    204            }
+    205          }
+    206          
+    207          
+    208          #ifdef USE_FULL_ASSERT
+    209          /**
+    210            * @brief  assert_failed
+    211            *         Reports the name of the source file and the source line number
+    212            *         where the assert_param error has occurred.
+    213            * @param  File: pointer to the source file name
+    214            * @param  Line: assert_param error line source number
+    215            * @retval None
+    216            */
+    217          void assert_failed(uint8_t* file, uint32_t line)
+    218          {
+    219            /* User can add his own implementation to report the file name and line number,
+    220            ex: printf("Wrong parameters value: file %s on line %d\r\n", file, line) */
+    221            
+    222            /* Infinite loop */
+    223            while (1)
+    224            {}
+    225          }
+    226          #endif
+    227          
 
    Maximum stack usage in bytes:
 
@@ -256,6 +273,7 @@ D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
        0   Watchdog_reset
        4   assert_failed
       16   main
+        16   -> GPIO_Setup
         16   -> Relay_CmdByteToRelayNum
         16   -> Relay_CmdByteToRelayState
         16   -> Relays_AllOff
@@ -272,6 +290,10 @@ D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
 
    Bytes  Function/Label
    -----  --------------
+       4  ??DataTable6
+       4  ??DataTable6_1
+       4  ??DataTable6_2
+       4  ??DataTable6_3
        4  ??DataTable7
        4  ??DataTable7_1
        4  ??DataTable7_10
@@ -302,7 +324,7 @@ D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
        4  ??DataTable7_7
        4  ??DataTable7_8
        4  ??DataTable7_9
-      62  GPIO_Setup
+     134  GPIO_Setup
       22  HSE_start
       86  LED_Init
        2  OverflowCount
@@ -313,13 +335,13 @@ D:\MCU_PROJ\STM32\POOL_42_Outputs_F070\User\src\main.c
       42  Watchdog_init
        8  Watchdog_reset
        4  assert_failed
-     230  main
+     234  main
 
  
  363 bytes in section .bss
- 646 bytes in section .text
+ 738 bytes in section .text
  
- 646 bytes of CODE memory
+ 738 bytes of CODE memory
  363 bytes of DATA memory
 
 Errors: none

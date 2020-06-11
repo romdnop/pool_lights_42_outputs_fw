@@ -24,8 +24,10 @@ void UART_init(void)
   GPIOA->PUPDR &= ~GPIO_PUPDR_PUPDR10;
   GPIOA->PUPDR |= GPIO_PUPDR_PUPDR10_0;  
   
+  
   GPIOA->AFR[1] |= 0x01 << (2*4);       //PA9-10 AF USART
   GPIOA->AFR[1] |= 0x01 << (1*4);
+  
 
 
   //USART1->BRR  = 0x9c4;

@@ -40,7 +40,7 @@ void main()
   __enable_irq();
   //Watchdog_init();
   UART_SendByte(220);
-  //GPIO_Setup();
+  GPIO_Setup();
   /*
   
   CAN_DevInit();
@@ -120,10 +120,26 @@ void GPIO_Setup(void)
 {
   RCC->AHBENR |= LED_RCC;
   
-  LED1_PORT->MODER &= ~(GPIO_MODER_MODER13);
-  LED1_PORT->MODER |= (GPIO_MODER_MODER13_0);
-  LED1_PORT->ODR &= ~(LED1_PIN);
+  //LED1_PORT->MODER &= ~(GPIO_MODER_MODER13);
+  //LED1_PORT->MODER |= (GPIO_MODER_MODER13_0);
+  //LED1_PORT->ODR &= ~(LED1_PIN);
+  
+  
+  //PA13 LED and SWC
+  GPIOA->AFR[1] &= ~(0x00 << ((13-8)*4));       //PA13 disable SWD
+  
+  RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+  
+  GPIOA->MODER &= ~(GPIO_MODER_MODER13);
+  GPIOA->MODER |= (GPIO_MODER_MODER13_0);
 
+  GPIOA->OTYPER &=~ (GPIO_OTYPER_OT_13);
+  
+  GPIOA->OSPEEDR &= ~(GPIO_OSPEEDR_OSPEEDR13);
+  GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR13);
+  GPIOA->PUPDR |= ( GPIO_PUPDR_PUPDR13_1);
+
+  GPIOA->ODR &= ~GPIO_ODR_13;
 }
 
 
@@ -173,7 +189,8 @@ void TIM16_IRQHandler(void)
   if(TIM16->SR & TIM_SR_UIF)
   {
     TIM16->SR &= ~TIM_SR_UIF;
-    STATUS_LED_TOGGLE();
+    //STATUS_LED_TOGGLE();
+    GPIOA->ODR ^= GPIO_ODR_13; //status led
     OverflowCount++;
   }
 }
