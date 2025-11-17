@@ -88,7 +88,7 @@ uint16_t relays_pins[42] =
   (1<<1),
   (1<<2),
   (1<<10),
-  (1<<1)
+  (1<<11)
 };
 
 void Relays_init(void)

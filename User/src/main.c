@@ -26,10 +26,7 @@ void main()
 {
   //SystemInit();
   
-  USBD_Init(&USB_Device_dev,
-          &USR_desc, 
-          &USBD_CDC_cb, 
-         &USR_cb);
+  //USBD_Init(&USB_Device_dev,      &USR_desc, &USBD_CDC_cb, &USR_cb);
 
   uint8_t Relay = 0, RelayState = 0;
   //SystemInit();
